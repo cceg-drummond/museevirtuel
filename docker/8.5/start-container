@@ -9,6 +9,15 @@ if [ ! -z "$WWWUSER" ]; then
     usermod -u $WWWUSER sail
 fi
 
+# Un volume nommé monté ici appartient d'abord à root : sans ceci, composer et npm ne peuvent pas y écrire.
+if [ ! -z "$WWWUSER" ]; then
+    for dir in /var/www/html/vendor /var/www/html/node_modules; do
+        if [ -d "$dir" ]; then
+            chown "$WWWUSER" "$dir"
+        fi
+    done
+fi
+
 if [ ! -d /.composer ]; then
     mkdir /.composer
 fi

@@ -54,7 +54,7 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 ### Prérequis
 
 - Docker Desktop (avec WSL 2 sous Windows)
-- PHP 8.5 et Composer 2 sur la machine hôte, seulement pour le premier `composer install`
+- PHP 8.5 et Composer 2 sur la machine hôte, seulement pour le premier `composer install` (inutile avec `docker compose`)
 
 ### Étapes
 
@@ -76,19 +76,54 @@ cp .env.example .env
 # 5. Clé d'application et base de données
 ./vendor/bin/sail artisan key:generate
 ./vendor/bin/sail artisan migrate --seed
-
-# 6. Assets front-end
-./vendor/bin/sail npm install
-./vendor/bin/sail npm run dev
+./vendor/bin/sail artisan storage:link
+./vendor/bin/sail restart queue
 ```
 
 L'application est accessible sur `http://localhost`.
 
-Les jobs vidéo et de transcription passent par la file d'attente. Pour les traiter, dans un autre terminal :
+`up` démarre tout l'environnement :
+
+| Service | Rôle |
+|---------|------|
+| `deps` | Installe les dépendances Composer et npm, puis s'arrête |
+| `laravel.test` | Site (port 80) |
+| `vite` | Front avec rechargement à chaud (port 5173) |
+| `queue` | File d'attente : jobs vidéo et transcription |
+| `mysql` | Base de données (port 3306) |
+
+Les ports ne sont ouverts que sur la machine locale (`127.0.0.1` et `::1`) : ils ne sont pas joignables depuis le réseau.
+
+Sous Linux, exécuter `mkdir -p vendor node_modules` avant le premier démarrage ; sinon Docker crée ces dossiers au nom de root.
+
+Le code est partagé avec la machine hôte. `vendor` et `node_modules` sont dans des volumes Docker : après un ajout de paquet, relancer aussi `composer install` ou `npm install` sur l'hôte pour que l'IDE le voie.
+
+La file garde le code PHP en mémoire ; la redémarrer après une modification du code qu'un job exécute. Si un job est en cours, l'arrêt attend qu'il finisse (15 min au plus) :
 
 ```bash
-./vendor/bin/sail artisan queue:work --timeout=900
+./vendor/bin/sail restart queue
 ```
+
+### Windows sans `sail`
+
+Le script `sail` exige une distribution Linux dans WSL. Avec un projet sur `C:\`, copier `.env.example` vers `.env`, y décommenter `WWWUSER`, `WWWGROUP` et `VITE_USE_POLLING`, puis dans PowerShell :
+
+```powershell
+docker compose build            # la première fois, ou si docker/8.5 change
+docker compose up -d --wait     # démarrer ; rend la main quand tout est prêt
+docker compose logs -f vite     # suivre le front
+docker compose restart queue    # recharger la file
+docker compose stop             # arrêter (données conservées)
+
+# Commandes artisan, composer et npm
+docker compose exec -u sail laravel.test php artisan migrate
+```
+
+Au premier démarrage, lancer aussi `key:generate`, `migrate --seed` et `storage:link` de cette façon, puis `docker compose restart queue`.
+
+> `docker compose down -v` efface la base de données.
+
+### Outils audio et vidéo
 
 Vérifier que FFmpeg et Whisper sont disponibles :
 
@@ -217,7 +252,7 @@ php artisan route:list
 |---------|-------|
 | `.env.example` | Modèle pour le développement avec Sail (MySQL) |
 | `.env.production.example` | Modèle pour la production Docker |
-| `compose.yaml` | Dev : Sail (app + MySQL 8.4) |
+| `compose.yaml` | Dev : Sail (site, Vite, file d'attente, MySQL 8.4) |
 | `docker/8.5/` | Image Sail personnalisée (ajout de Whisper) |
 | `Dockerfile` | Image de production multi-stage : build PHP + Node → runtime nginx + php-fpm |
 | `docker-compose.prod.yml` | Production : app + queue + MySQL |
