@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     BookMarked,
@@ -12,13 +12,16 @@ import {
     Video,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import EtudiantReferences from '@/components/cours/EtudiantReferences.vue';
+import EncadreProchaineEtape from '@/components/etudiant/tableau-bord/EncadreProchaineEtape.vue';
 import { Badge } from '@/components/ui/badge';
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import type { ProchaineEtape } from '@/types/etudiant';
 
 type Cours = {
     id: number;
@@ -82,6 +85,7 @@ const sessionLabel: Record<string, string> = {
 type Props = {
     cours: Cours[];
     projets: Projet[];
+    prochaineEtape: ProchaineEtape | null;
     prochainesVisios: ProchaineVisio[];
     mesReferences: MesReference[];
     zoteroConfig: ZoteroConfig;
@@ -110,6 +114,22 @@ function projetUrl(projet: Projet): string {
     return `/cours/${projet.cours_id}/classes/${projet.classe_id}/groupes/${projet.groupe_id}/projets/${projet.type_projet.id}/edit`;
 }
 
+const { t, locale } = useI18n();
+const page = usePage();
+
+/**
+ * Formate la date du jour pour la salutation, avec une majuscule initiale.
+ */
+const dateDuJour = computed(() => {
+    const date = new Date().toLocaleDateString(locale.value, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    });
+
+    return date.charAt(0).toUpperCase() + date.slice(1);
+});
+
 const filAriane = useFilAriane();
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
 </script>
@@ -119,6 +139,22 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
         <Head :title="$t('cours.index.page_title')" />
 
         <div class="flex flex-col gap-4 p-6">
+            <!-- En-tête : salutation et date du jour -->
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">
+                    {{
+                        t('cours.index.greeting', {
+                            prenom: page.props.auth.user.prenom,
+                        })
+                    }}
+                </h1>
+                <p class="mt-1 text-muted-foreground">
+                    {{ t('cours.index.subtitle', { date: dateDuJour }) }}
+                </p>
+            </div>
+
+            <EncadreProchaineEtape :prochaine-etape="prochaineEtape" />
+
             <!-- Section : Mes cours (toujours ouverte) -->
             <Card>
                 <CardHeader class="flex flex-row items-center gap-2">

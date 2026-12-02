@@ -16,6 +16,13 @@ use Illuminate\Support\Collection;
 class TableauBordEtudiantProps
 {
     /**
+     * Crée le service.
+     */
+    public function __construct(
+        private readonly ProchaineEtapeEtudiant $prochaineEtapeEtudiant,
+    ) {}
+
+    /**
      * Retourne les props de la page Cours/Index pour l'étudiant donné.
      *
      * Les cours verrouillés par l'enseignant sont masqués.
@@ -33,6 +40,7 @@ class TableauBordEtudiantProps
         return [
             'cours' => $this->cours($user, $cours),
             'projets' => $this->projets($user),
+            'prochaineEtape' => $this->prochaineEtapeEtudiant->pourEtudiant($user, $cours->pluck('id')),
             'prochainesVisios' => $this->prochainesVisios($user, $cours->pluck('id')),
             'mesReferences' => $this->mesReferences($user),
             'zoteroConfig' => $this->zoteroConfig($user),

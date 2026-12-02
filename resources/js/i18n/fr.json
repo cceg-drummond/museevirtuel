@@ -164,11 +164,25 @@
     },
     "cours": {
         "index": {
-            "page_title": "Mon cours",
+            "page_title": "Accueil",
             "heading_title": "Mon cours",
             "heading_description": "Vos cours inscrits pour cette session",
             "no_courses": "Aucun cours accessible pour l'instant.",
-            "my_sections": "Accéder au cours"
+            "my_sections": "Accéder au cours",
+            "greeting": "Bonjour, {prenom}",
+            "subtitle": "{date} · voici ce qui vous attend cette semaine.",
+            "next_step": {
+                "label": "Prochaine étape",
+                "submit": "Remettre « {projet} »",
+                "week": "Semaine {n} de l'échéancier",
+                "project": "Projet « {projet} »",
+                "due": "à remettre le {date}",
+                "late_since": "en retard depuis le {date}",
+                "continue": "Continuer mon projet",
+                "write_to": "Écrire à {nom}",
+                "up_to_date": "Vous êtes à jour",
+                "up_to_date_detail": "Aucun projet à remettre pour l'instant."
+            }
         },
         "show": {
             "classes_title": "Classes",

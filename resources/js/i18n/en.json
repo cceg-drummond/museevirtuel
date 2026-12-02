@@ -165,11 +165,25 @@
     },
     "cours": {
         "index": {
-            "page_title": "My course",
+            "page_title": "Home",
             "heading_title": "My course",
             "heading_description": "Your enrolled courses for this session",
             "no_courses": "No courses are currently accessible.",
-            "my_sections": "Access course"
+            "my_sections": "Access course",
+            "greeting": "Hello, {prenom}",
+            "subtitle": "{date} · here is what is coming up this week.",
+            "next_step": {
+                "label": "Next step",
+                "submit": "Submit “{projet}”",
+                "week": "Week {n} of the schedule",
+                "project": "Project “{projet}”",
+                "due": "due {date}",
+                "late_since": "overdue since {date}",
+                "continue": "Continue my project",
+                "write_to": "Write to {nom}",
+                "up_to_date": "You are up to date",
+                "up_to_date_detail": "No project to submit for now."
+            }
         },
         "show": {
             "classes_title": "Classes",
