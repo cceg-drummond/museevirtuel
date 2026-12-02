@@ -1,32 +1,108 @@
+# Socle commun aux services qui exécutent le code du projet (site, front, file, dépendances).
+x-app: &app
+    image: muse-sail-8.5/app
+    # L'image est construite localement : ne jamais chercher ce nom sur Docker Hub.
+    pull_policy: never
+    volumes:
+        - '.:/var/www/html'
+        # Volumes nommés : le montage d'un dossier Windows est lent, et node_modules y
+        # contient des binaires Windows inutilisables sous Linux.
+        - 'sail-vendor:/var/www/html/vendor'
+        - 'sail-node-modules:/var/www/html/node_modules'
+        - 'whisper-models:/home/sail/.cache/whisper'
+    environment: &app-environment
+        WWWUSER: '${WWWUSER}'
+        LARAVEL_SAIL: 1
+        XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
+        XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
+        IGNITION_LOCAL_SITES_PATH: '${PWD}'
+    extra_hosts:
+        - 'host.docker.internal:host-gateway'
+    networks:
+        - sail
+
 services:
+    # Installe les dépendances dans les volumes, puis s'arrête ; les autres services l'attendent.
+    # npm ci respecte strictement le verrou ; l'empreinte évite de tout réinstaller à chaque démarrage.
+    deps:
+        <<: *app
+        command:
+            - sh
+            - -ec
+            - |
+                composer install --no-interaction
+                empreinte=$$(cat package.json package-lock.json | sha256sum)
+                if [ "$$empreinte" != "$$(cat node_modules/.empreinte 2>/dev/null)" ]; then
+                    npm ci --no-audit --no-fund
+                    echo "$$empreinte" > node_modules/.empreinte
+                fi
     laravel.test:
+        <<: *app
+        # Remplace « never » : ce service construit l'image si elle manque.
+        pull_policy: missing
+        restart: unless-stopped
         build:
-            context: './vendor/laravel/sail/runtimes/8.5'
+            context: ./docker/8.5
             dockerfile: Dockerfile
             args:
                 WWWGROUP: '${WWWGROUP}'
-        image: 'sail-8.5/app'
-        extra_hosts:
-            - 'host.docker.internal:host-gateway'
+        # Boucle locale seulement : rien ne doit être joignable depuis le réseau.
         ports:
-            - '${APP_PORT:-80}:80'
-            - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
-        environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
-            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
-            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
-            IGNITION_LOCAL_SITES_PATH: '${PWD}'
-        volumes:
-            - '.:/var/www/html'
-        networks:
-            - sail
+            # APP_BIND=[::1] si un autre programme occupe déjà ce port sur 127.0.0.1.
+            - '${APP_BIND:-127.0.0.1}:${APP_PORT:-80}:80'
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost/up']
+            interval: 30s
+            timeout: 20s
+            retries: 3
+            start_period: 90s
+            start_interval: 3s
         depends_on:
-            - mysql
+            deps:
+                condition: service_completed_successfully
+            mysql:
+                condition: service_healthy
+    vite:
+        <<: *app
+        init: true
+        # Sans npx : Vite reçoit directement SIGTERM et retire public/hot en s'arrêtant.
+        command: ['node', 'node_modules/vite/bin/vite.js']
+        restart: unless-stopped
+        environment:
+            <<: *app-environment
+            VITE_USE_POLLING: '${VITE_USE_POLLING:-false}'
+        ports:
+            - '127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+            - '[::1]:${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost:${VITE_PORT:-5173}/@vite/client']
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            # wayfinder:generate peut prendre près d'une minute sur un dossier Windows.
+            start_period: 180s
+            start_interval: 3s
+        depends_on:
+            deps:
+                condition: service_completed_successfully
+    queue:
+        <<: *app
+        init: true
+        command: ['php', 'artisan', 'queue:work', '--timeout=900']
+        restart: unless-stopped
+        # Laisse finir le job en cours (timeout de 900 s) avant que Docker ne force l'arrêt.
+        stop_grace_period: 910s
+        depends_on:
+            deps:
+                condition: service_completed_successfully
+            mysql:
+                condition: service_healthy
     mysql:
         image: 'mysql:8.4'
+        restart: unless-stopped
         ports:
-            - '${FORWARD_DB_PORT:-3306}:3306'
+            - '127.0.0.1:${FORWARD_DB_PORT:-3306}:3306'
+            - '[::1]:${FORWARD_DB_PORT:-3306}:3306'
         environment:
             MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
             MYSQL_ROOT_HOST: '%'
@@ -37,7 +113,7 @@ services:
             MYSQL_EXTRA_OPTIONS: '${MYSQL_EXTRA_OPTIONS:-}'
         volumes:
             - 'sail-mysql:/var/lib/mysql'
-            - './vendor/laravel/sail/database/mysql/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
+            - './docker/mysql/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
         networks:
             - sail
         healthcheck:
@@ -46,11 +122,18 @@ services:
                 - mysqladmin
                 - ping
                 - '-p${DB_PASSWORD}'
-            retries: 3
+            interval: 5s
+            retries: 20
             timeout: 5s
 networks:
     sail:
         driver: bridge
 volumes:
     sail-mysql:
+        driver: local
+    sail-vendor:
+        driver: local
+    sail-node-modules:
+        driver: local
+    whisper-models:
         driver: local

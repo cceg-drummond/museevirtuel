@@ -10,7 +10,7 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 
 | Technologie | Version |
 |-------------|---------|
-| PHP | 8.4 |
+| PHP | 8.5 |
 | Laravel | 13.x |
 | Laravel Fortify | 1.30+ |
 | Inertia.js (serveur) | 3.x |
@@ -32,23 +32,29 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 | reka-ui | 2.6+ |
 | Tiptap | 3.x |
 
+### Outils système (vidéo et transcription)
+
+| Outil | Rôle | Fourni par |
+|-------|------|------------|
+| FFmpeg | Découpe et fusion des vidéos de groupe | Images Docker (dev et prod) |
+| Whisper (CLI Python, CPU) | Transcription audio | Images Docker (dev et prod) |
+
 ### Base de données
 
 | Environnement | Moteur | Version |
 |---------------|--------|---------|
-| Développement local | SQLite | — |
-| Docker dev (Sail) | MySQL | 8.4 |
+| Dev Docker (Sail) | MySQL | 8.4 |
+| Dev local sans Docker (Herd) | SQLite | — |
 | Production (Docker) | MySQL | 8.4 |
 
 ---
 
-## Installation — Développement local (Laravel Herd)
+## Développement — Laravel Sail (recommandé)
 
 ### Prérequis
 
-- [Laravel Herd](https://herd.laravel.com/) installé (fournit PHP 8.4 + serveur local)
-- Node.js 22+ et npm
-- Composer 2
+- Docker Desktop (avec WSL 2 sous Windows)
+- PHP 8.5 et Composer 2 sur la machine hôte, seulement pour le premier `composer install` (inutile avec `docker compose`)
 
 ### Étapes
 
@@ -57,78 +63,168 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 git clone <url-du-repo> muse
 cd muse
 
-# 2. Installer les dépendances PHP
+# 2. Installer les dépendances PHP (fournit ./vendor/bin/sail)
 composer install
 
-# 3. Copier le fichier d'environnement
-cp ..env.example ..env
+# 3. Copier l'environnement — .env.example est déjà configuré pour Sail
+cp .env.example .env
 
-# 4. Générer la clé d'application
+# 4. Construire l'image (la première fois est longue : Whisper + PyTorch) et démarrer
+./vendor/bin/sail build
+./vendor/bin/sail up -d
+
+# 5. Clé d'application et base de données
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail artisan storage:link
+./vendor/bin/sail restart queue
+```
+
+L'application est accessible sur `http://localhost:3000`. Pour changer de port, modifier `APP_PORT` et `APP_URL` dans `.env`.
+
+`up` démarre tout l'environnement :
+
+| Service | Rôle |
+|---------|------|
+| `deps` | Installe les dépendances Composer et npm, puis s'arrête |
+| `laravel.test` | Site (port 3000) |
+| `vite` | Front avec rechargement à chaud (port 5173) |
+| `queue` | File d'attente : jobs vidéo et transcription |
+| `mysql` | Base de données (port 3306) |
+
+Les ports ne sont ouverts que sur la machine locale (`127.0.0.1` et `::1`) : ils ne sont pas joignables depuis le réseau.
+
+Sous Linux, exécuter `mkdir -p vendor node_modules` avant le premier démarrage ; sinon Docker crée ces dossiers au nom de root.
+
+Le code est partagé avec la machine hôte. `vendor` et `node_modules` sont dans des volumes Docker : après un ajout de paquet, relancer aussi `composer install` ou `npm install` sur l'hôte pour que l'IDE le voie.
+
+La file garde le code PHP en mémoire ; la redémarrer après une modification du code qu'un job exécute. Si un job est en cours, l'arrêt attend qu'il finisse (15 min au plus) :
+
+```bash
+./vendor/bin/sail restart queue
+```
+
+### Windows sans `sail`
+
+Le script `sail` exige une distribution Linux dans WSL. Avec un projet sur `C:\`, tout passe par `docker compose` dans PowerShell, depuis le dossier du projet. PHP, Composer et Node ne sont pas nécessaires sur Windows, sauf pour l'autocomplétion de l'IDE.
+
+#### Premier démarrage
+
+1. Copier l'environnement :
+
+    ```powershell
+    Copy-Item .env.example .env
+    ```
+
+2. Dans `.env`, décommenter `WWWUSER`, `WWWGROUP` et `VITE_USE_POLLING` (en fin de fichier). Sans les deux premières, le service `deps` échoue avec `unable to find user sh`.
+
+3. Construire l'image (longue la première fois : Whisper + PyTorch) et démarrer :
+
+    ```powershell
+    docker compose build
+    docker compose up -d --wait
+    ```
+
+    Jusqu'à l'étape 7, `queue` redémarre en boucle : c'est normal, la clé et les tables n'existent pas encore.
+
+4. Générer la clé d'application :
+
+    ```powershell
+    docker compose exec -u sail laravel.test php artisan key:generate
+    ```
+
+5. Créer les tables et ajouter les données de démonstration :
+
+    ```powershell
+    docker compose exec -u sail laravel.test php artisan migrate --seed
+    ```
+
+6. Rendre les fichiers téléversés accessibles (dans le conteneur : un lien créé par Windows n'y fonctionne pas) :
+
+    ```powershell
+    docker compose exec -u sail laravel.test php artisan storage:link
+    ```
+
+7. Redémarrer la file pour qu'elle lise la nouvelle clé :
+
+    ```powershell
+    docker compose restart queue
+    ```
+
+Le site est alors sur `http://localhost:3000`.
+
+> `--seed` ne se lance qu'au premier démarrage. Ensuite, après un `git pull` qui ajoute une migration, lancer seulement `php artisan migrate`.
+
+#### Au quotidien
+
+```powershell
+docker compose up -d --wait     # démarrer ; rend la main quand tout est prêt
+docker compose logs -f vite     # suivre le front
+docker compose restart queue    # recharger la file après une modification d'un job
+docker compose stop             # arrêter (données conservées)
+
+# N'importe quelle commande artisan, composer ou npm
+docker compose exec -u sail laravel.test php artisan <commande>
+```
+
+`docker compose build` n'est à relancer que si `docker/8.5` change.
+
+#### En cas de problème
+
+- **`up` échoue sur le port 3000** (`bind: Only one usage of each socket address`) : un autre programme l'occupe sur `127.0.0.1`. Décommenter `APP_BIND=[::1]` dans `.env`, ou changer `APP_PORT` et `APP_URL`.
+- **`migrate` échoue avec `Host '...' is not allowed to connect` ou `Access denied`** : MySQL ne crée ses comptes qu'au premier démarrage, quand son volume est vide. Modifier ensuite `DB_USERNAME`, `DB_PASSWORD` ou `DB_DATABASE` dans `.env` n'a aucun effet sur une base existante. Remettre les valeurs d'origine, ou repartir d'une base vide avec `docker compose down -v` (⚠️ efface toutes les données), puis reprendre le premier démarrage à l'étape 3.
+- **Deux copies du projet sur le même poste** : Docker nomme le projet d'après le dossier. Deux dossiers du même nom partagent donc les mêmes conteneurs et **la même base de données**. Donner un autre nom au dossier, ou définir `COMPOSE_PROJECT_NAME` dans le `.env` de l'une des copies.
+
+> `docker compose down -v` efface la base de données.
+
+### Outils audio et vidéo
+
+Vérifier que FFmpeg et Whisper sont disponibles :
+
+```bash
+./vendor/bin/sail exec laravel.test ffmpeg -version
+./vendor/bin/sail artisan whisper:check
+```
+
+> Le modèle Whisper (`WHISPER_MODEL`, `small` par défaut) est téléchargé à la première transcription, puis conservé dans le volume `whisper-models`.
+
+---
+
+## Développement local sans Docker (Laravel Herd)
+
+### Prérequis
+
+- [Laravel Herd](https://herd.laravel.com/) (fournit PHP 8.5 et un serveur local)
+- Node.js 22+ et npm, Composer 2
+- Optionnel : FFmpeg et Whisper (`pip install openai-whisper`) dans le PATH pour les fonctions vidéo
+
+### Étapes
+
+```bash
+composer install
+cp .env.example .env
+```
+
+Dans `.env`, passer à SQLite :
+
+```dotenv
+DB_CONNECTION=sqlite
+# DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD ne sont pas nécessaires
+```
+
+```bash
 php artisan key:generate
-
-# 5. Créer la base de données SQLite
 touch database/database.sqlite
-
-# 6. Lancer les migrations
 php artisan migrate
-
-# 7. Installer les dépendances Node et compiler les assets
 npm install
 npm run dev
 ```
 
-L'application est accessible sur `http://muse.test` via Herd (ou `http://localhost:8000` avec `php artisan serve`).
+L'application est accessible sur `http://muse.test` via Herd.
 
 ---
 
-## Installation — Docker développement (Laravel Sail)
-
-### Prérequis
-
-- Docker Desktop
-
-### Étapes
-
-```bash
-# 1. Cloner le dépôt
-git clone <url-du-repo> muse
-cd muse
-
-# 2. Copier l'environnement et configurer pour MySQL (Sail)
-cp ..env.example ..env
-```
-
-Modifier `.env` pour utiliser MySQL au lieu de SQLite :
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=mysql
-DB_PORT=3306
-DB_DATABASE=muse
-DB_USERNAME=sail
-DB_PASSWORD=password
-```
-
-```bash
-# 3. Démarrer les conteneurs
-./vendor/bin/sail up -d
-
-# 4. Générer la clé d'application
-./vendor/bin/sail artisan key:generate
-
-# 5. Lancer les migrations
-./vendor/bin/sail artisan migrate
-
-# 6. Installer les dépendances Node et compiler les assets
-./vendor/bin/sail npm install
-./vendor/bin/sail npm run dev
-```
-
-L'application est accessible sur `http://localhost`.
-
----
-
-## Installation — Docker production
+## Production — Docker
 
 ### Prérequis
 
@@ -141,68 +237,49 @@ L'application est accessible sur `http://localhost`.
 git clone <url-du-repo> muse
 cd muse
 
-# 2. Copier le fichier d'environnement Docker
-cp ..env.docker.example ..env
-
-# 3. Remplir les valeurs obligatoires dans ..env
-#    APP_KEY=   → générer avec : php -r "echo 'base64:'.base64_encode(random_bytes(32));"
-#    APP_URL=   → ex: https://muse.exemple.com
+# 2. Créer le fichier d'environnement de production (ignoré par git)
+cp .env.production.example .env.production
+#    Remplir au minimum :
+#    APP_KEY=      → php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
+#    APP_URL=      → ex. https://muse.exemple.com
 #    DB_PASSWORD=  → mot de passe fort
 
-# 4. Construire et démarrer les conteneurs
-docker compose -f docker-compose.prod.yml up -d --build
-
-# 5. Lancer les migrations (première fois seulement)
-docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
-
-# 6. Lier le stockage public
-docker compose -f docker-compose.prod.yml exec app php artisan storage:link
+# 3. Construire et démarrer
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 ```
 
-L'application est accessible sur le port 80 (ou le port configuré dans `APP_PORT`).
+Au démarrage, le conteneur `app` exécute les migrations, crée le lien `storage:link` et met en cache la config, les routes et les vues. L'application est servie sur le port `APP_PORT` (80 par défaut).
 
----
+| Service | Rôle |
+|---------|------|
+| `app` | nginx + php-fpm |
+| `queue` | `queue:work` : jobs FFmpeg et Whisper (timeout 900 s) |
+| `mysql` | MySQL 8.4 |
 
-## Switch entre la base de données de développement et de production
+| Volume | Contenu |
+|--------|---------|
+| `mysql_data` | Base de données |
+| `storage_app` | `storage/app` : vidéos des groupes (privé) et images des musées (public) |
+| `whisper_models` | Modèles Whisper téléchargés |
 
-Le seul endroit à changer est le fichier **`.env`** à la racine du projet.
-
-### Développement local → SQLite
-
-```dotenv
-DB_CONNECTION=sqlite
-# DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD ne sont pas nécessaires
-# Le fichier SQLite est database/database.sqlite
-```
+Commandes courantes :
 
 ```bash
-# Si le fichier n'existe pas encore
-touch database/database.sqlite
-php artisan migrate
+# Logs
+docker compose -f docker-compose.prod.yml --env-file .env.production logs -f app queue
+
+# Mise à jour après un git pull
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+# Commande artisan ponctuelle
+docker compose -f docker-compose.prod.yml --env-file .env.production exec app php artisan <commande>
 ```
-
-### Développement Docker (Sail) ou production → MySQL
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=mysql        # nom du service Docker, ou IP/hostname du serveur MySQL
-DB_PORT=3306
-DB_DATABASE=muse
-DB_USERNAME=sail     # ou muse_user en production
-DB_PASSWORD=password # mot de passe fort en production
-```
-
-```bash
-# Après avoir changé ..env, vider le cache de config
-php artisan config:clear
-php artisan migrate
-```
-
-> **Remarque :** En production Docker, les variables de base de données sont injectées directement via `docker-compose.prod.yml` → section `environment`. Le `.env` sert de source de vérité mais les valeurs sont passées au conteneur au démarrage.
 
 ---
 
 ## Commandes utiles
+
+Préfixer par `./vendor/bin/sail` sous Sail.
 
 ```bash
 # Lancer les tests
@@ -215,7 +292,7 @@ php artisan test --compact
 php artisan wayfinder:generate --no-interaction
 
 # Lancer le worker de queue
-php artisan queue:work --tries=3
+php artisan queue:work --timeout=900
 
 # Voir toutes les routes
 php artisan route:list
@@ -227,8 +304,10 @@ php artisan route:list
 
 | Fichier | Usage |
 |---------|-------|
-| `.env.example` | Modèle pour développement local (SQLite) |
-| `.env.docker.example` | Modèle pour production Docker (MySQL) |
-| `docker-compose.yml` | Dev Docker via Laravel Sail (MySQL 8.4) |
-| `docker-compose.prod.yml` | Production Docker (app + queue + MySQL) |
-| `Dockerfile` | Image multi-stage : composer → node → php-fpm |
+| `.env.example` | Modèle pour le développement avec Sail (MySQL) |
+| `.env.production.example` | Modèle pour la production Docker |
+| `compose.yaml` | Dev : Sail (site, Vite, file d'attente, MySQL 8.4) |
+| `docker/8.5/` | Image Sail personnalisée (ajout de Whisper) |
+| `Dockerfile` | Image de production multi-stage : build PHP + Node → runtime nginx + php-fpm |
+| `docker-compose.prod.yml` | Production : app + queue + MySQL |
+| `docker/prod/` | Config nginx, PHP, supervisord et entrypoint de production |
