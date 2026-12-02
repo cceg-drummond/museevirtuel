@@ -182,6 +182,22 @@
                 "write_to": "Écrire à {nom}",
                 "up_to_date": "Vous êtes à jour",
                 "up_to_date_detail": "Aucun projet à remettre pour l'instant."
+            },
+            "todo": {
+                "title": "À faire",
+                "subtitle": "Vos retards, votes de remise, tâches de groupe et étapes d'échéancier",
+                "empty": "Rien à faire pour l'instant.",
+                "late": "En retard",
+                "late_title": "Remettre « {projet} »",
+                "late_detail": "en retard depuis le {date}",
+                "vote": "Vote",
+                "vote_title": "Voter pour la remise de « {projet} »",
+                "vote_detail": "votes pour : {pour} sur {membres}",
+                "task": "Tâche",
+                "task_detail": "projet « {projet} »",
+                "step": "Échéancier",
+                "step_detail": "semaine {n}",
+                "check_step": "Marquer « {etape} » comme faite"
             }
         },
         "show": {

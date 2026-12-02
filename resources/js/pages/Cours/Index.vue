@@ -15,13 +15,14 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EtudiantReferences from '@/components/cours/EtudiantReferences.vue';
 import EncadreProchaineEtape from '@/components/etudiant/tableau-bord/EncadreProchaineEtape.vue';
+import ListeAFaire from '@/components/etudiant/tableau-bord/ListeAFaire.vue';
 import { Badge } from '@/components/ui/badge';
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import type { ProchaineEtape } from '@/types/etudiant';
+import type { ElementAFaire, ProchaineEtape } from '@/types/etudiant';
 
 type Cours = {
     id: number;
@@ -86,6 +87,7 @@ type Props = {
     cours: Cours[];
     projets: Projet[];
     prochaineEtape: ProchaineEtape | null;
+    aFaire: ElementAFaire[];
     prochainesVisios: ProchaineVisio[];
     mesReferences: MesReference[];
     zoteroConfig: ZoteroConfig;
@@ -154,6 +156,8 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
             </div>
 
             <EncadreProchaineEtape :prochaine-etape="prochaineEtape" />
+
+            <ListeAFaire :elements="aFaire" />
 
             <!-- Section : Mes cours (toujours ouverte) -->
             <Card>

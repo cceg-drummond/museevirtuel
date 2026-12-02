@@ -183,6 +183,22 @@
                 "write_to": "Write to {nom}",
                 "up_to_date": "You are up to date",
                 "up_to_date_detail": "No project to submit for now."
+            },
+            "todo": {
+                "title": "To do",
+                "subtitle": "Your late projects, submission votes, group tasks and schedule steps",
+                "empty": "Nothing to do for now.",
+                "late": "Late",
+                "late_title": "Submit “{projet}”",
+                "late_detail": "overdue since {date}",
+                "vote": "Vote",
+                "vote_title": "Vote to submit “{projet}”",
+                "vote_detail": "yes votes: {pour} of {membres}",
+                "task": "Task",
+                "task_detail": "project “{projet}”",
+                "step": "Schedule",
+                "step_detail": "week {n}",
+                "check_step": "Mark “{etape}” as done"
             }
         },
         "show": {

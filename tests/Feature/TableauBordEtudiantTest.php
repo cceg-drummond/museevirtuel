@@ -5,8 +5,11 @@ use App\Models\Cours;
 use App\Models\EcheancierEtape;
 use App\Models\EcheancierEtudiantProgress;
 use App\Models\Groupe;
+use App\Models\GroupeTache;
 use App\Models\ProjetRecherche;
+use App\Models\ProjetVoteRemise;
 use App\Models\TypeProjet;
+use App\Models\TypeProjetTache;
 use App\Models\User;
 
 /**
@@ -125,4 +128,85 @@ test('un type de projet rendu accessible à la classe seulement compte pour la p
     $this->actingAs($etudiant)
         ->get('/cours')
         ->assertInertia(fn ($page) => $page->where('prochaineEtape.type_projet.id', $projet->type_projet_id));
+});
+
+test('la liste à faire présente les retards, les votes attendus, les tâches assignées puis trois étapes par cours', function () {
+    ['etudiant' => $etudiant, 'enseignant' => $enseignant, 'cours' => $cours, 'classe' => $classe, 'groupe' => $groupe] = creerTableauBordEtudiant();
+    $coequipier = User::factory()->create(['role' => 'etudiant']);
+    $groupe->membres()->attach($coequipier->id);
+
+    $enRetard = creerProjetEtudiant($groupe, $enseignant, ['date_remise' => now()->subDays(2)], ['titre_projet' => 'Les filatures']);
+    $aVoter = creerProjetEtudiant($groupe, $enseignant, ['date_remise' => now()->addWeek()]);
+    ProjetVoteRemise::create(['projet_id' => $aVoter->id, 'user_id' => $coequipier->id, 'vote' => true]);
+
+    $tache = TypeProjetTache::create(['type_projet_id' => $aVoter->type_projet_id, 'titre' => 'Dessiner le schéma', 'ordre' => 1]);
+    $assignee = GroupeTache::create(['tache_id' => $tache->id, 'groupe_id' => $groupe->id, 'assigne_a' => $etudiant->id]);
+    $terminee = TypeProjetTache::create(['type_projet_id' => $aVoter->type_projet_id, 'titre' => 'Lire la fiche', 'ordre' => 2]);
+    GroupeTache::create(['tache_id' => $terminee->id, 'groupe_id' => $groupe->id, 'assigne_a' => $etudiant->id, 'completed_at' => now()]);
+    $autreMembre = TypeProjetTache::create(['type_projet_id' => $aVoter->type_projet_id, 'titre' => 'Écrire la conclusion', 'ordre' => 3]);
+    GroupeTache::create(['tache_id' => $autreMembre->id, 'groupe_id' => $groupe->id, 'assigne_a' => $coequipier->id]);
+
+    $cochee = EcheancierEtape::create(['cours_id' => $cours->id, 'semaine' => 1, 'etape' => 'Choisir le sujet', 'ordre' => 1]);
+    EcheancierEtudiantProgress::create(['echeancier_etape_id' => $cochee->id, 'user_id' => $etudiant->id, 'is_done' => true]);
+    foreach ([[2, 'Recherche'], [3, 'Entrevue'], [4, 'Rédaction'], [5, 'Remise']] as [$semaine, $nom]) {
+        EcheancierEtape::create(['cours_id' => $cours->id, 'semaine' => $semaine, 'etape' => $nom, 'ordre' => 1]);
+    }
+    $premiere = EcheancierEtape::where('etape', 'Recherche')->first();
+
+    $this->actingAs($etudiant)
+        ->get('/cours')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('aFaire', 6)
+            ->where('aFaire.0', [
+                'type' => 'retard',
+                'cle' => "retard-{$enRetard->id}",
+                'cours' => $cours->only('id', 'code'),
+                'classe_id' => $classe->id,
+                'groupe_id' => $groupe->id,
+                'type_projet_id' => $enRetard->type_projet_id,
+                'projet' => 'Les filatures',
+                'date' => $enRetard->typeProjet->date_remise->toIso8601String(),
+            ])
+            ->where('aFaire.1.type', 'vote')
+            ->where('aFaire.1.projet', $aVoter->typeProjet->nom)
+            ->where('aFaire.1.votes_pour', 1)
+            ->where('aFaire.1.membres', 2)
+            ->where('aFaire.2.type', 'tache')
+            ->where('aFaire.2.cle', "tache-{$assignee->id}")
+            ->where('aFaire.2.titre', 'Dessiner le schéma')
+            ->where('aFaire.3', [
+                'type' => 'etape',
+                'cle' => "etape-{$premiere->id}",
+                'cours' => $cours->only('id', 'code'),
+                'etape_id' => $premiere->id,
+                'semaine' => 2,
+                'titre' => 'Recherche',
+            ])
+            ->where('aFaire.4.titre', 'Entrevue')
+            ->where('aFaire.5.titre', 'Rédaction')
+        );
+});
+
+test('la liste à faire ignore les votes déjà donnés, les votes contre et les projets remis', function () {
+    ['etudiant' => $etudiant, 'enseignant' => $enseignant, 'groupe' => $groupe] = creerTableauBordEtudiant();
+    $coequipier = User::factory()->create(['role' => 'etudiant']);
+    $groupe->membres()->attach($coequipier->id);
+
+    $dejaVote = creerProjetEtudiant($groupe, $enseignant);
+    ProjetVoteRemise::create(['projet_id' => $dejaVote->id, 'user_id' => $coequipier->id, 'vote' => true]);
+    ProjetVoteRemise::create(['projet_id' => $dejaVote->id, 'user_id' => $etudiant->id, 'vote' => true]);
+
+    $voteContre = creerProjetEtudiant($groupe, $enseignant);
+    ProjetVoteRemise::create(['projet_id' => $voteContre->id, 'user_id' => $coequipier->id, 'vote' => false]);
+
+    $remis = creerProjetEtudiant($groupe, $enseignant, ['date_remise' => now()->subWeek()], ['remis_le' => now()->subDay()]);
+    ProjetVoteRemise::create(['projet_id' => $remis->id, 'user_id' => $coequipier->id, 'vote' => true]);
+    $tache = TypeProjetTache::create(['type_projet_id' => $remis->type_projet_id, 'titre' => 'Relire', 'ordre' => 1]);
+    GroupeTache::create(['tache_id' => $tache->id, 'groupe_id' => $groupe->id, 'assigne_a' => $etudiant->id]);
+
+    $this->actingAs($etudiant)
+        ->get('/cours')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('aFaire', []));
 });

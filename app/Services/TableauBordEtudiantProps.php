@@ -19,7 +19,9 @@ class TableauBordEtudiantProps
      * Crée le service.
      */
     public function __construct(
+        private readonly ProjetsOuvertsEtudiant $projetsOuvertsEtudiant,
         private readonly ProchaineEtapeEtudiant $prochaineEtapeEtudiant,
+        private readonly ListeAFaireEtudiant $listeAFaireEtudiant,
     ) {}
 
     /**
@@ -37,10 +39,13 @@ class TableauBordEtudiantProps
             ->orderBy('nom_cours')
             ->get();
 
+        $projetsOuverts = $this->projetsOuvertsEtudiant->pourEtudiant($user, $cours->pluck('id'));
+
         return [
             'cours' => $this->cours($user, $cours),
             'projets' => $this->projets($user),
-            'prochaineEtape' => $this->prochaineEtapeEtudiant->pourEtudiant($user, $cours->pluck('id')),
+            'prochaineEtape' => $this->prochaineEtapeEtudiant->pourEtudiant($user, $projetsOuverts),
+            'aFaire' => $this->listeAFaireEtudiant->pourEtudiant($user, $cours, $projetsOuverts),
             'prochainesVisios' => $this->prochainesVisios($user, $cours->pluck('id')),
             'mesReferences' => $this->mesReferences($user),
             'zoteroConfig' => $this->zoteroConfig($user),

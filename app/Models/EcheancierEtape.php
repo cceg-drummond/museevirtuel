@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,5 +47,16 @@ class EcheancierEtape extends Model
     public function etudiantProgress(): HasMany
     {
         return $this->hasMany(EcheancierEtudiantProgress::class, 'echeancier_etape_id');
+    }
+
+    /**
+     * Garde les étapes que l'étudiant n'a pas cochées.
+     */
+    public function scopeNonCocheesPar(Builder $query, User $user): void
+    {
+        $query->whereDoesntHave(
+            'etudiantProgress',
+            fn (Builder $q) => $q->where('user_id', $user->id)->where('is_done', true)
+        );
     }
 }

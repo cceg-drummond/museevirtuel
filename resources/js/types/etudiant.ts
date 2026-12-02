@@ -11,3 +11,27 @@ export type ProchaineEtape = {
     temoin: { prenom: string; nom: string } | null;
     etape: { semaine: number; etape: string } | null;
 };
+
+type CoursElement = { id: number; code: string };
+
+type ElementProjet = {
+    cle: string;
+    cours: CoursElement;
+    classe_id: number;
+    groupe_id: number;
+    type_projet_id: number;
+    projet: string;
+};
+
+export type ElementAFaire =
+    | (ElementProjet & { type: 'retard'; date: string | null })
+    | (ElementProjet & { type: 'vote'; votes_pour: number; membres: number })
+    | (ElementProjet & { type: 'tache'; titre: string })
+    | {
+          type: 'etape';
+          cle: string;
+          cours: CoursElement;
+          etape_id: number;
+          semaine: number;
+          titre: string;
+      };

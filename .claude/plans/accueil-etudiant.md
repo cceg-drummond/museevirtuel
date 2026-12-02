@@ -39,7 +39,7 @@ Propositions validées le 1er déc. 2026 :
 |---|---|---|
 | 1 | Squelette de l'accueil (`Cours/Index.vue`) : salutation + date, fil d'Ariane « Accueil » ; anciennes sections gardées en dessous le temps de la migration | Fait, à valider |
 | 2 | Encadré « Prochaine étape » : prop `prochaineEtape` + composant + boutons « Continuer mon projet » / « Écrire à l'aîné » + état vide + tests Pest | Fait, à valider |
-| 3 | Liste « À faire » : prop `aFaire` (étapes d'échéancier, tâches de groupe, retards, votes de remise en attente — règle du vote vérifiée ici) + composant + tests Pest | |
+| 3 | Liste « À faire » : prop `aFaire` (étapes d'échéancier, tâches de groupe, retards, votes de remise en attente — règle du vote vérifiée ici) + composant + tests Pest | Fait, à valider |
 | 4 | « Prochaines visioconférences » au format de la maquette (encadré de date, Rejoindre) ; retrait de l'ancienne section | |
 | 5 | Structure de la sidebar étudiant : groupes Général / Mes études / Mon équipe / Diffusion (entrées ajoutées au fil des pages ; l'arborescence des cours reste jusqu'à l'étape 12) | |
 | 6 | Page « Mes cours » : cartes de cours (groupe, projet, aîné, avancement de l'échéancier, raccourcis Projet / Échéancier / Échanges, sans statut) + tests Pest ; retrait de la liste des cours de l'accueil | |
