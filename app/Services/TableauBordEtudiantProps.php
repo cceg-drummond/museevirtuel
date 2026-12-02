@@ -102,7 +102,7 @@ class TableauBordEtudiantProps
             ->whereNull('ended_at')
             ->whereNotNull('scheduled_at')
             ->where('scheduled_at', '>=', now())
-            ->with(['cours:id,nom_cours', 'animateur:id,prenom,nom'])
+            ->with(['cours:id,nom_cours,code,groupe', 'groupe', 'animateur:id,prenom,nom'])
             ->orderBy('scheduled_at')
             ->limit(10)
             ->get()

@@ -33,6 +33,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { index as coursEtudiantIndex } from '@/routes/cours';
 import { index as enseignantIndex } from '@/routes/enseignant';
 import { index as classesIndex } from '@/routes/enseignant/classes';
 import { index as coursIndex } from '@/routes/enseignant/cours';
@@ -226,6 +227,39 @@ function buildGroupesEnseignant(estAdmin: boolean): GroupeNav[] {
     ];
 }
 
+/**
+ * Construit les groupes de la barre latérale étudiant (maquette A, issue #36).
+ */
+function buildGroupesEtudiant(): GroupeNav[] {
+    const groupes: GroupeNav[] = [
+        {
+            label: t('sidebar.group_general'),
+            items: [
+                {
+                    title: t('sidebar.home'),
+                    href: coursEtudiantIndex.url(),
+                    icon: Home,
+                },
+            ],
+        },
+        // L'arborescence des cours reste ici jusqu'à ce que les pages Mes cours, Mes projets… la remplacent
+        { label: t('sidebar.group_my_studies'), items: buildEtudiantItems() },
+        {
+            label: t('sidebar.group_diffusion'),
+            items: [
+                {
+                    title: t('sidebar.museum'),
+                    href: museeAccueil.url(),
+                    icon: Landmark,
+                },
+            ],
+        },
+    ];
+
+    // Un étudiant sans cours n'a pas d'arborescence : on n'affiche pas un titre de groupe vide
+    return groupes.filter((groupe) => groupe.items.length > 0);
+}
+
 const groupesNav = computed((): GroupeNav[] => {
     const role = user.value?.role;
 
@@ -234,23 +268,11 @@ const groupesNav = computed((): GroupeNav[] => {
     }
 
     if (role === 'etudiant') {
-        return [
-            {
-                items: [
-                    {
-                        title: t('sidebar.home'),
-                        href: '/cours',
-                        icon: Home,
-                    },
-                    ...buildEtudiantItems(),
-                ],
-            },
-        ];
+        return buildGroupesEtudiant();
     }
 
     return [];
 });
-
 </script>
 
 <template>

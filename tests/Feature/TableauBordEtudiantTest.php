@@ -11,6 +11,7 @@ use App\Models\ProjetVoteRemise;
 use App\Models\TypeProjet;
 use App\Models\TypeProjetTache;
 use App\Models\User;
+use App\Models\VisioConference;
 
 /**
  * Crée un étudiant inscrit dans un cours, membre d'un groupe jumelé à un témoin.
@@ -209,4 +210,30 @@ test('la liste à faire ignore les votes déjà donnés, les votes contre et les
         ->get('/cours')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->where('aFaire', []));
+});
+
+test("les prochaines visios de l'étudiant sont celles du cours ou de son groupe, avec le code du cours et le numéro du groupe", function () {
+    ['etudiant' => $etudiant, 'enseignant' => $enseignant, 'cours' => $cours, 'classe' => $classe, 'groupe' => $groupe] = creerTableauBordEtudiant();
+    $autreGroupe = Groupe::create(['classe_id' => $classe->id, 'created_by' => $enseignant->id]);
+    $visio = fn (string $titre, $quand, ?int $groupeId = null) => VisioConference::create([
+        'cours_id' => $cours->id, 'groupe_id' => $groupeId, 'animateur_id' => $enseignant->id,
+        'jitsi_room' => uniqid('salle-'), 'titre' => $titre, 'scheduled_at' => $quand,
+    ]);
+
+    $visio('Tout le cours', now()->addDays(2));
+    $visio('Mon groupe', now()->addDay(), $groupe->id);
+    $visio('Autre groupe', now()->addDay(), $autreGroupe->id);
+    $visio('Passée', now()->subDay());
+
+    $this->actingAs($etudiant)
+        ->get('/cours')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('prochainesVisios', 2)
+            ->where('prochainesVisios.0.titre', 'Mon groupe')
+            ->where('prochainesVisios.0.cours', $cours->only('id', 'nom_cours', 'code', 'groupe'))
+            ->where('prochainesVisios.0.groupe_numero', 1)
+            ->where('prochainesVisios.1.titre', 'Tout le cours')
+            ->where('prochainesVisios.1.groupe_numero', null)
+        );
 });

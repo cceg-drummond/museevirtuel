@@ -3,25 +3,25 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     BookMarked,
-    Calendar,
     ChevronDown,
     ChevronRight,
     ExternalLink,
     FolderOpen,
     Users,
-    Video,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EtudiantReferences from '@/components/cours/EtudiantReferences.vue';
 import EncadreProchaineEtape from '@/components/etudiant/tableau-bord/EncadreProchaineEtape.vue';
 import ListeAFaire from '@/components/etudiant/tableau-bord/ListeAFaire.vue';
+import ListeProchainesVisios from '@/components/shared/ListeProchainesVisios.vue';
 import { Badge } from '@/components/ui/badge';
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import type { ProchaineVisio } from '@/types/enseignant';
 import type { ElementAFaire, ProchaineEtape } from '@/types/etudiant';
 
 type Cours = {
@@ -47,16 +47,6 @@ type Projet = {
     groupe_id: number;
     classe_id: number;
     cours_id: number;
-};
-
-type ProchaineVisio = {
-    id: number;
-    titre: string;
-    scheduled_at: string;
-    started_at: string | null;
-    jitsi_room: string;
-    cours: { id: number; nom_cours: string };
-    animateur: { prenom: string; nom: string };
 };
 
 type MesReference = {
@@ -95,22 +85,7 @@ type Props = {
 
 defineProps<Props>();
 
-const ouvert = ref({ projets: true, references: true, visios: true });
-
-function formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('fr-CA', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    });
-}
-
-function rejoindre(jitsiRoom: string) {
-    window.open(
-        `https://meet.jit.si/${jitsiRoom}`,
-        '_blank',
-        'noopener,noreferrer',
-    );
-}
+const ouvert = ref({ projets: true, references: true });
 
 function projetUrl(projet: Projet): string {
     return `/cours/${projet.cours_id}/classes/${projet.classe_id}/groupes/${projet.groupe_id}/projets/${projet.type_projet.id}/edit`;
@@ -157,7 +132,10 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
 
             <EncadreProchaineEtape :prochaine-etape="prochaineEtape" />
 
-            <ListeAFaire :elements="aFaire" />
+            <div class="grid gap-4 lg:grid-cols-[3fr_2fr]">
+                <ListeAFaire :elements="aFaire" />
+                <ListeProchainesVisios :visios="prochainesVisios" />
+            </div>
 
             <!-- Section : Mes cours (toujours ouverte) -->
             <Card>
@@ -295,76 +273,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
                         :references="mesReferences"
                         :zotero-config="zoteroConfig"
                     />
-                </CardContent>
-            </Card>
-
-            <!-- Section : Prochaines visioconférences -->
-            <Card>
-                <CardHeader class="flex flex-row items-center justify-between">
-                    <button
-                        type="button"
-                        class="flex cursor-pointer items-center gap-2 text-left select-none"
-                        @click="ouvert.visios = !ouvert.visios"
-                    >
-                        <Video class="h-5 w-5" />
-                        <CardTitle>Prochaines visioconférences</CardTitle>
-                        <ChevronDown
-                            class="h-4 w-4 text-muted-foreground transition-transform"
-                            :class="{ '-rotate-180': ouvert.visios }"
-                        />
-                    </button>
-                </CardHeader>
-                <CardContent v-show="ouvert.visios">
-                    <div
-                        v-if="prochainesVisios.length === 0"
-                        class="py-6 text-center text-sm text-muted-foreground"
-                    >
-                        Aucune visioconférence planifiée.
-                    </div>
-                    <div v-else class="flex flex-col divide-y">
-                        <div
-                            v-for="visio in prochainesVisios"
-                            :key="visio.id"
-                            class="flex items-center justify-between gap-4 py-3"
-                        >
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-sm font-medium">{{
-                                        visio.titre
-                                    }}</span>
-                                    <Badge
-                                        v-if="visio.started_at"
-                                        variant="default"
-                                        class="text-xs"
-                                        >En cours</Badge
-                                    >
-                                    <Badge
-                                        v-else
-                                        variant="outline"
-                                        class="text-xs"
-                                        >Planifiée</Badge
-                                    >
-                                </div>
-                                <div
-                                    class="mt-0.5 flex items-center gap-3 text-xs text-muted-foreground"
-                                >
-                                    <span class="flex items-center gap-1">
-                                        <Calendar class="h-3 w-3" />
-                                        {{ formatDate(visio.scheduled_at) }}
-                                    </span>
-                                    <span>{{ visio.cours.nom_cours }}</span>
-                                </div>
-                            </div>
-                            <Button
-                                v-if="visio.started_at"
-                                size="sm"
-                                @click="rejoindre(visio.jitsi_room)"
-                            >
-                                <Video class="mr-1.5 h-4 w-4" />
-                                Rejoindre
-                            </Button>
-                        </div>
-                    </div>
                 </CardContent>
             </Card>
         </div>
