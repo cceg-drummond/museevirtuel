@@ -80,14 +80,14 @@ cp .env.example .env
 ./vendor/bin/sail restart queue
 ```
 
-L'application est accessible sur `http://localhost`.
+L'application est accessible sur `http://localhost:3000`. Pour changer de port, modifier `APP_PORT` et `APP_URL` dans `.env`.
 
 `up` démarre tout l'environnement :
 
 | Service | Rôle |
 |---------|------|
 | `deps` | Installe les dépendances Composer et npm, puis s'arrête |
-| `laravel.test` | Site (port 80) |
+| `laravel.test` | Site (port 3000) |
 | `vite` | Front avec rechargement à chaud (port 5173) |
 | `queue` | File d'attente : jobs vidéo et transcription |
 | `mysql` | Base de données (port 3306) |
@@ -106,20 +106,74 @@ La file garde le code PHP en mémoire ; la redémarrer après une modification d
 
 ### Windows sans `sail`
 
-Le script `sail` exige une distribution Linux dans WSL. Avec un projet sur `C:\`, copier `.env.example` vers `.env`, y décommenter `WWWUSER`, `WWWGROUP` et `VITE_USE_POLLING`, puis dans PowerShell :
+Le script `sail` exige une distribution Linux dans WSL. Avec un projet sur `C:\`, tout passe par `docker compose` dans PowerShell, depuis le dossier du projet. PHP, Composer et Node ne sont pas nécessaires sur Windows, sauf pour l'autocomplétion de l'IDE.
+
+#### Premier démarrage
+
+1. Copier l'environnement :
+
+    ```powershell
+    Copy-Item .env.example .env
+    ```
+
+2. Dans `.env`, décommenter `WWWUSER`, `WWWGROUP` et `VITE_USE_POLLING` (en fin de fichier). Sans les deux premières, le service `deps` échoue avec `unable to find user sh`.
+
+3. Construire l'image (longue la première fois : Whisper + PyTorch) et démarrer :
+
+    ```powershell
+    docker compose build
+    docker compose up -d --wait
+    ```
+
+    Jusqu'à l'étape 7, `queue` redémarre en boucle : c'est normal, la clé et les tables n'existent pas encore.
+
+4. Générer la clé d'application :
+
+    ```powershell
+    docker compose exec -u sail laravel.test php artisan key:generate
+    ```
+
+5. Créer les tables et ajouter les données de démonstration :
+
+    ```powershell
+    docker compose exec -u sail laravel.test php artisan migrate --seed
+    ```
+
+6. Rendre les fichiers téléversés accessibles (dans le conteneur : un lien créé par Windows n'y fonctionne pas) :
+
+    ```powershell
+    docker compose exec -u sail laravel.test php artisan storage:link
+    ```
+
+7. Redémarrer la file pour qu'elle lise la nouvelle clé :
+
+    ```powershell
+    docker compose restart queue
+    ```
+
+Le site est alors sur `http://localhost:3000`.
+
+> `--seed` ne se lance qu'au premier démarrage. Ensuite, après un `git pull` qui ajoute une migration, lancer seulement `php artisan migrate`.
+
+#### Au quotidien
 
 ```powershell
-docker compose build            # la première fois, ou si docker/8.5 change
 docker compose up -d --wait     # démarrer ; rend la main quand tout est prêt
 docker compose logs -f vite     # suivre le front
-docker compose restart queue    # recharger la file
+docker compose restart queue    # recharger la file après une modification d'un job
 docker compose stop             # arrêter (données conservées)
 
-# Commandes artisan, composer et npm
-docker compose exec -u sail laravel.test php artisan migrate
+# N'importe quelle commande artisan, composer ou npm
+docker compose exec -u sail laravel.test php artisan <commande>
 ```
 
-Au premier démarrage, lancer aussi `key:generate`, `migrate --seed` et `storage:link` de cette façon, puis `docker compose restart queue`.
+`docker compose build` n'est à relancer que si `docker/8.5` change.
+
+#### En cas de problème
+
+- **`up` échoue sur le port 3000** (`bind: Only one usage of each socket address`) : un autre programme l'occupe sur `127.0.0.1`. Décommenter `APP_BIND=[::1]` dans `.env`, ou changer `APP_PORT` et `APP_URL`.
+- **`migrate` échoue avec `Host '...' is not allowed to connect` ou `Access denied`** : MySQL ne crée ses comptes qu'au premier démarrage, quand son volume est vide. Modifier ensuite `DB_USERNAME`, `DB_PASSWORD` ou `DB_DATABASE` dans `.env` n'a aucun effet sur une base existante. Remettre les valeurs d'origine, ou repartir d'une base vide avec `docker compose down -v` (⚠️ efface toutes les données), puis reprendre le premier démarrage à l'étape 3.
+- **Deux copies du projet sur le même poste** : Docker nomme le projet d'après le dossier. Deux dossiers du même nom partagent donc les mêmes conteneurs et **la même base de données**. Donner un autre nom au dossier, ou définir `COMPOSE_PROJECT_NAME` dans le `.env` de l'une des copies.
 
 > `docker compose down -v` efface la base de données.
 
