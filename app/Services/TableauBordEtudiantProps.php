@@ -3,8 +3,6 @@
 namespace App\Services;
 
 use App\Http\Resources\VisioConferenceResource;
-use App\Models\Groupe;
-use App\Models\ProjetRecherche;
 use App\Models\User;
 use App\Models\VisioConference;
 use Illuminate\Support\Collection;
@@ -40,29 +38,10 @@ class TableauBordEtudiantProps
         $projetsOuverts = $this->projetsOuvertsEtudiant->pourEtudiant($user, $cours->pluck('id'));
 
         return [
-            'projets' => $this->projets($user),
             'prochaineEtape' => $this->prochaineEtapeEtudiant->pourEtudiant($user, $projetsOuverts),
             'aFaire' => $this->listeAFaireEtudiant->pourEtudiant($user, $cours, $projetsOuverts),
             'prochainesVisios' => $this->prochainesVisios($user, $cours->pluck('id')),
         ];
-    }
-
-    /**
-     * Retourne les projets de l'étudiant via ses groupes, avec de quoi construire leur URL.
-     */
-    private function projets(User $user): Collection
-    {
-        return $user->groupesMembre()
-            ->with(['classe:id,cours_id', 'projets' => fn ($q) => $q->with('typeProjet:id,nom')])
-            ->get()
-            ->flatMap(fn (Groupe $groupe): Collection => $groupe->projets->map(fn (ProjetRecherche $projet): array => [
-                'id' => $projet->id,
-                'titre' => $projet->titre_projet,
-                'type_projet' => $projet->typeProjet->only('id', 'nom'),
-                'groupe_id' => $groupe->id,
-                'classe_id' => $groupe->classe_id,
-                'cours_id' => $groupe->classe->cours_id,
-            ]))->values();
     }
 
     /**

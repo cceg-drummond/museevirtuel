@@ -28,6 +28,7 @@ use App\Http\Controllers\Etudiant\CoursEtudiantController;
 use App\Http\Controllers\Etudiant\EcheancierEtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
+use App\Http\Controllers\Etudiant\ProjetsEtudiantController;
 use App\Http\Controllers\Etudiant\ReferencesEtudiantController;
 use App\Http\Controllers\Etudiant\ZoteroCredentialController;
 use App\Http\Controllers\Etudiant\ZoteroSyncController;
@@ -518,6 +519,9 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
     Route::get('/etudiant/echeancier', [EcheancierEtudiantController::class, 'index'])
         ->name('etudiant.echeancier.index');
 
+    Route::get('/etudiant/projets', [ProjetsEtudiantController::class, 'index'])
+        ->name('etudiant.projets.index');
+
     // Références personnelles de l'étudiant
     Route::get('/etudiant/references', ReferencesEtudiantController::class)
         ->name('etudiant.references.index');
@@ -542,6 +546,9 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
     Route::middleware('cours.accessible')->group(function () {
         Route::get('/etudiant/echeancier/{cours}', [EcheancierEtudiantController::class, 'show'])
             ->name('etudiant.echeancier.show');
+
+        Route::get('/etudiant/projets/{cours}', [ProjetsEtudiantController::class, 'show'])
+            ->name('etudiant.projets.show');
 
         // Notes collaboratives du groupe
         Route::post('/cours/{cours}/classes/{classe}/groupes/{groupe}/notes', [GroupeNoteController::class, 'store'])

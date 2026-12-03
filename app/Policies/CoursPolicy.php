@@ -34,6 +34,14 @@ class CoursPolicy
     }
 
     /**
+     * Détermine si l'étudiant peut consulter ses projets du cours.
+     */
+    public function consulterProjets(User $user, Cours $cours): bool
+    {
+        return $this->estEtudiantInscrit($user, $cours);
+    }
+
+    /**
      * Indique si l'utilisateur est un étudiant inscrit à une classe du cours.
      */
     private function estEtudiantInscrit(User $user, Cours $cours): bool

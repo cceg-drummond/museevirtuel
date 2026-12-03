@@ -1,41 +1,23 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ChevronDown, ChevronRight, FolderOpen } from 'lucide-vue-next';
-import { ref, computed } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EncadreProchaineEtape from '@/components/etudiant/tableau-bord/EncadreProchaineEtape.vue';
 import ListeAFaire from '@/components/etudiant/tableau-bord/ListeAFaire.vue';
 import ListeProchainesVisios from '@/components/shared/ListeProchainesVisios.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { ProchaineVisio } from '@/types/enseignant';
 import type { ElementAFaire, ProchaineEtape } from '@/types/etudiant';
 
-type Projet = {
-    id: number;
-    titre: string | null;
-    type_projet: { id: number; nom: string };
-    groupe_id: number;
-    classe_id: number;
-    cours_id: number;
-};
-
 type Props = {
-    projets: Projet[];
     prochaineEtape: ProchaineEtape | null;
     aFaire: ElementAFaire[];
     prochainesVisios: ProchaineVisio[];
 };
 
 defineProps<Props>();
-
-const ouvert = ref({ projets: true });
-
-function projetUrl(projet: Projet): string {
-    return `/cours/${projet.cours_id}/classes/${projet.classe_id}/groupes/${projet.groupe_id}/projets/${projet.type_projet.id}/edit`;
-}
 
 const { t, locale } = useI18n();
 const page = usePage();
@@ -81,61 +63,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
                 <ListeAFaire :elements="aFaire" />
                 <ListeProchainesVisios :visios="prochainesVisios" />
             </div>
-
-            <!-- Section : Mes projets -->
-            <Card>
-                <CardHeader class="flex flex-row items-center justify-between">
-                    <button
-                        type="button"
-                        class="flex cursor-pointer items-center gap-2 text-left select-none"
-                        @click="ouvert.projets = !ouvert.projets"
-                    >
-                        <FolderOpen class="h-5 w-5" />
-                        <CardTitle>Mes projets</CardTitle>
-                        <ChevronDown
-                            class="h-4 w-4 text-muted-foreground transition-transform"
-                            :class="{ '-rotate-180': ouvert.projets }"
-                        />
-                    </button>
-                </CardHeader>
-                <CardContent v-show="ouvert.projets">
-                    <div
-                        v-if="projets.length === 0"
-                        class="py-6 text-center text-sm text-muted-foreground"
-                    >
-                        Aucun projet disponible pour l'instant.
-                    </div>
-                    <div v-else class="flex flex-col divide-y">
-                        <Link
-                            v-for="projet in projets"
-                            :key="projet.id"
-                            :href="projetUrl(projet)"
-                            class="-mx-6 flex items-center justify-between gap-4 px-6 py-3 transition-colors hover:bg-muted/50"
-                        >
-                            <div class="min-w-0 flex-1">
-                                <span class="text-sm font-medium">{{
-                                    projet.type_projet.nom
-                                }}</span>
-                                <p
-                                    v-if="projet.titre"
-                                    class="text-xs text-muted-foreground"
-                                >
-                                    {{ projet.titre }}
-                                </p>
-                                <p
-                                    v-else
-                                    class="text-xs text-muted-foreground/60 italic"
-                                >
-                                    Sans titre
-                                </p>
-                            </div>
-                            <ChevronRight
-                                class="h-4 w-4 shrink-0 text-muted-foreground"
-                            />
-                        </Link>
-                    </div>
-                </CardContent>
-            </Card>
         </div>
     </AppLayout>
 </template>

@@ -82,6 +82,23 @@ export type EtapeEcheancierEtudiant = {
     etudiant_done: boolean;
 };
 
+// Types des pages Mes projets (Etudiant/Projets/*).
+
+export type CoursProjetsEtudiant = {
+    id: number;
+    nom_cours: string;
+    code: string;
+    groupe: string;
+    projets_count: number;
+};
+
+export type ProjetPublic = {
+    id: number;
+    nom: string;
+    description: string | null;
+    type: 'standard' | 'musee';
+};
+
 export type CoursEcheancierEtudiant = {
     id: number;
     nom_cours: string;

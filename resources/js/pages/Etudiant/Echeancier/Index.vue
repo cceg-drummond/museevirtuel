@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { CalendarDays } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import CarteCoursConsulter from '@/components/etudiant/CarteCoursConsulter.vue';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { show as echeancierShow } from '@/routes/etudiant/echeancier';
@@ -52,36 +45,22 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
             </p>
 
             <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <Card v-for="c in cours" :key="c.id" class="flex flex-col">
-                    <CardHeader class="flex flex-row items-center gap-2">
-                        <CalendarDays class="h-5 w-5 shrink-0" />
-                        <CardTitle class="font-mono text-sm">
-                            {{ c.code }}-{{ c.groupe }}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent class="flex-1 space-y-1">
-                        <p class="truncate font-semibold" :title="c.nom_cours">
-                            {{ c.nom_cours }}
-                        </p>
-                        <p class="text-sm text-muted-foreground">
-                            {{
-                                c.etapes_count === 0
-                                    ? t('etudiant.echeancier.no_step')
-                                    : t('etudiant.echeancier.steps', {
-                                          n: c.etapes_faites_count,
-                                          total: c.etapes_count,
-                                      })
-                            }}
-                        </p>
-                    </CardContent>
-                    <CardFooter>
-                        <Button class="w-full" variant="outline" as-child>
-                            <Link :href="echeancierShow.url(c.id)">
-                                {{ t('etudiant.echeancier.open') }}
-                            </Link>
-                        </Button>
-                    </CardFooter>
-                </Card>
+                <CarteCoursConsulter
+                    v-for="c in cours"
+                    :key="c.id"
+                    :cours="c"
+                    :icone="CalendarDays"
+                    :detail="
+                        c.etapes_count === 0
+                            ? t('etudiant.echeancier.no_step')
+                            : t('etudiant.echeancier.steps', {
+                                  n: c.etapes_faites_count,
+                                  total: c.etapes_count,
+                              })
+                    "
+                    :href="echeancierShow.url(c.id)"
+                    :libelle-bouton="t('etudiant.echeancier.open')"
+                />
             </div>
         </div>
     </AppLayout>

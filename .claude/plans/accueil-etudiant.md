@@ -45,7 +45,7 @@ Propositions validées le 1er déc. 2026 :
 | 6 | Page « Mes cours » : cartes de cours (groupe, projet, aîné, avancement de l'échéancier, raccourcis Projet / Échéancier / Échanges, sans statut) + tests Pest ; retrait de la liste des cours de l'accueil | Fait, à valider |
 | 7 | Page « Mes références » (route, contrôleur, page) ; retrait de la section de l'accueil + tests Pest | Fait, à valider |
 | 8 | Page « Mon échéancier » : une carte par cours → « Consulter l'échéancier » (page du cours, étapes par semaine, cases à cocher via la route `toggle-etudiant` existante) | Fait, à valider |
-| 9 | Page « Mes projets » : tous les projets de l'étudiant avec leur statut ; retrait de la section de l'accueil | |
+| 9 | Page « Mes projets » : une carte par cours (nombre de projets disponibles) → « Consulter les projets » (cartes ProjetCard du groupe de l'étudiant) ; carte de cours partagée avec l'échéancier ; retrait de la section de l'accueil | Fait, à valider |
 | 10 | Page « Mes groupes » : groupe par cours, membres, aîné, tâches | |
 | 11 | Pages « Échanges » et « Visioconférences » étudiant (listes ; la gestion reste dans le groupe / le cours) | |
 | 12 | Retirer l'arborescence des cours de la sidebar étudiant | |

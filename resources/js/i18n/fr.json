@@ -603,6 +603,7 @@
         "group_diffusion": "Diffusion",
         "group_my_studies": "Mes études",
         "my_courses": "Mes cours",
+        "my_projects": "Mes projets",
         "my_references": "Mes références",
         "my_schedule": "Mon échéancier",
         "museum": "Musée virtuel",
@@ -1387,6 +1388,17 @@
             "no_step": "Aucune étape dans l'échéancier de ce cours.",
             "steps": "{n} / {total} étapes cochées",
             "open": "Consulter l'échéancier"
+        },
+        "projets": {
+            "title": "Mes projets",
+            "subtitle": "Choisissez un cours pour consulter les projets de votre groupe.",
+            "show_subtitle": "Projets du cours",
+            "count": "Projets disponibles : {n}",
+            "none": "Aucun projet disponible pour l'instant.",
+            "no_group": "Vous n'avez pas encore de groupe dans ce cours. Les projets s'afficheront quand vous en aurez rejoint un.",
+            "open": "Consulter les projets",
+            "public_notice": "Vous n'avez pas encore de groupe dans ce cours. Voici les projets publiés pour tous : rejoignez un groupe pour les commencer.",
+            "join_to_start": "Rejoignez un groupe pour commencer ce projet."
         }
     },
     "breadcrumbs": {
