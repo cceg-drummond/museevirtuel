@@ -603,6 +603,8 @@
         "group_teaching": "Teaching",
         "group_diffusion": "Publishing",
         "group_my_studies": "My studies",
+        "group_my_team": "My team",
+        "my_groups": "My groups",
         "my_courses": "My courses",
         "my_projects": "My projects",
         "my_references": "My references",
@@ -1400,6 +1402,16 @@
             "open": "View projects",
             "public_notice": "You are not in a group for this course yet. Here are the projects published for everyone: join a group to start them.",
             "join_to_start": "Join a group to start this project."
+        },
+        "groupes": {
+            "title": "My groups",
+            "subtitle": "Your group in each course, with its members, your elder and your tasks.",
+            "no_group": "No group yet",
+            "elder": "Elder: {nom}",
+            "no_elder": "No elder paired yet",
+            "tasks": "My tasks to do: {n}",
+            "open": "View my group",
+            "create": "Create a group"
         }
     },
     "breadcrumbs": {

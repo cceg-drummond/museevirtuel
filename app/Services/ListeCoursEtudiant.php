@@ -31,7 +31,7 @@ class ListeCoursEtudiant
             ->whereIn('classes.cours_id', $cours->pluck('id'))
             ->get(['classes.id', 'classes.cours_id'])
             ->keyBy('cours_id');
-        $groupesParCours = $this->groupesParCours($user, $cours->pluck('id'));
+        $groupesParCours = $user->groupeParCours($cours->pluck('id'), ['temoin:id,prenom,nom', 'projets.typeProjet.classes']);
         $numeros = Groupe::numerosParClasses($groupesParCours->pluck('classe_id'));
         $etapesParCours = $this->etapesParCours($user, $cours->pluck('id'));
 
@@ -42,23 +42,6 @@ class ListeCoursEtudiant
             $numeros,
             $etapesParCours->get($c->id, collect()),
         ));
-    }
-
-    /**
-     * Retourne le groupe de l'étudiant dans chaque cours, avec son témoin et ses projets.
-     *
-     * @param  Collection<int, int>  $coursIds
-     * @return Collection<int, Groupe>
-     */
-    private function groupesParCours(User $user, Collection $coursIds): Collection
-    {
-        return $user->groupesMembre()
-            ->whereHas('classe', fn ($q) => $q->whereIn('cours_id', $coursIds))
-            ->with(['classe:id,cours_id', 'temoin:id,prenom,nom', 'projets.typeProjet.classes'])
-            ->orderBy('groupes.id')
-            ->get()
-            ->unique(fn (Groupe $groupe) => $groupe->classe->cours_id)
-            ->keyBy(fn (Groupe $groupe) => $groupe->classe->cours_id);
     }
 
     /**

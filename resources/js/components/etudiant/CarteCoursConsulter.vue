@@ -32,6 +32,7 @@ defineProps<{
                 {{ cours.nom_cours }}
             </p>
             <p class="text-sm text-muted-foreground">{{ detail }}</p>
+            <slot />
         </CardContent>
         <CardFooter>
             <Button class="w-full" variant="outline" as-child>

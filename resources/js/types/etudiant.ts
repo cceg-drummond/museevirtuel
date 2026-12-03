@@ -92,6 +92,24 @@ export type CoursProjetsEtudiant = {
     projets_count: number;
 };
 
+// Types de la page Mes groupes (Etudiant/Groupes/Index).
+
+export type CoursGroupeEtudiant = {
+    id: number;
+    nom_cours: string;
+    code: string;
+    groupe: string;
+    classe_id: number | null;
+    mon_groupe: {
+        id: number;
+        classe_id: number;
+        numero: number | null;
+        membres: { id: number; prenom: string; nom: string }[];
+        temoin: { prenom: string; nom: string } | null;
+        taches_a_faire: number;
+    } | null;
+};
+
 export type ProjetPublic = {
     id: number;
     nom: string;

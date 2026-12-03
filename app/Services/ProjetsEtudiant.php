@@ -32,13 +32,7 @@ class ProjetsEtudiant
             ->with('typesProjets.classes')
             ->orderBy('nom_cours')
             ->get();
-        $groupesParCours = $user->groupesMembre()
-            ->whereHas('classe', fn ($q) => $q->whereIn('cours_id', $cours->pluck('id')))
-            ->with('classe:id,cours_id')
-            ->orderBy('groupes.id')
-            ->get()
-            ->unique(fn (Groupe $groupe) => $groupe->classe->cours_id)
-            ->keyBy(fn (Groupe $groupe) => $groupe->classe->cours_id);
+        $groupesParCours = $user->groupeParCours($cours->pluck('id'));
 
         return $cours->map(fn (Cours $c) => [
             ...$c->only('id', 'nom_cours', 'code', 'groupe'),

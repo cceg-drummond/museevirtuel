@@ -602,6 +602,8 @@
         "group_teaching": "Enseignement",
         "group_diffusion": "Diffusion",
         "group_my_studies": "Mes études",
+        "group_my_team": "Mon équipe",
+        "my_groups": "Mes groupes",
         "my_courses": "Mes cours",
         "my_projects": "Mes projets",
         "my_references": "Mes références",
@@ -1399,6 +1401,16 @@
             "open": "Consulter les projets",
             "public_notice": "Vous n'avez pas encore de groupe dans ce cours. Voici les projets publiés pour tous : rejoignez un groupe pour les commencer.",
             "join_to_start": "Rejoignez un groupe pour commencer ce projet."
+        },
+        "groupes": {
+            "title": "Mes groupes",
+            "subtitle": "Votre groupe dans chacun de vos cours, avec ses membres, votre aîné et vos tâches.",
+            "no_group": "Pas encore de groupe",
+            "elder": "Aîné : {nom}",
+            "no_elder": "Pas encore d'aîné jumelé",
+            "tasks": "Mes tâches à faire : {n}",
+            "open": "Consulter mon groupe",
+            "create": "Créer un groupe"
         }
     },
     "breadcrumbs": {
