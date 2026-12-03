@@ -25,12 +25,14 @@ use App\Http\Controllers\Enseignant\ProjetsEnseignantController;
 use App\Http\Controllers\Enseignant\QuestionsEnseignantController;
 use App\Http\Controllers\Enseignant\ThematiqueController;
 use App\Http\Controllers\Etudiant\CoursEtudiantController;
+use App\Http\Controllers\Etudiant\EchangesEtudiantController;
 use App\Http\Controllers\Etudiant\EcheancierEtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
 use App\Http\Controllers\Etudiant\GroupesEtudiantController;
 use App\Http\Controllers\Etudiant\ProjetsEtudiantController;
 use App\Http\Controllers\Etudiant\ReferencesEtudiantController;
+use App\Http\Controllers\Etudiant\VisiosEtudiantController;
 use App\Http\Controllers\Etudiant\ZoteroCredentialController;
 use App\Http\Controllers\Etudiant\ZoteroSyncController;
 use App\Http\Controllers\Groupe\GroupeController;
@@ -525,6 +527,12 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
 
     Route::get('/etudiant/groupes', GroupesEtudiantController::class)
         ->name('etudiant.groupes.index');
+
+    Route::get('/etudiant/echanges', EchangesEtudiantController::class)
+        ->name('etudiant.echanges.index');
+
+    Route::get('/etudiant/visios', VisiosEtudiantController::class)
+        ->name('etudiant.visios.index');
 
     // Références personnelles de l'étudiant
     Route::get('/etudiant/references', ReferencesEtudiantController::class)

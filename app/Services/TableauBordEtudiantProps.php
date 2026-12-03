@@ -52,10 +52,7 @@ class TableauBordEtudiantProps
      */
     private function prochainesVisios(User $user, Collection $coursIds): array
     {
-        $groupeIds = $user->groupesMembre()->pluck('groupes.id');
-
-        return VisioConference::whereIn('cours_id', $coursIds)
-            ->where(fn ($q) => $q->whereNull('groupe_id')->orWhereIn('groupe_id', $groupeIds))
+        return VisioConference::visiblesPourEtudiant($user, $coursIds)
             ->whereNull('ended_at')
             ->whereNotNull('scheduled_at')
             ->where('scheduled_at', '>=', now())

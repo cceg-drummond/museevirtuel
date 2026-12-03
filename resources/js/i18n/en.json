@@ -1412,6 +1412,14 @@
             "tasks": "My tasks to do: {n}",
             "open": "View my group",
             "create": "Create a group"
+        },
+        "echanges": {
+            "title": "Exchanges",
+            "subtitle": "Your groups' conversations with their elder."
+        },
+        "visios": {
+            "title": "Video calls",
+            "subtitle": "The video calls of your courses and groups, upcoming and past."
         }
     },
     "breadcrumbs": {

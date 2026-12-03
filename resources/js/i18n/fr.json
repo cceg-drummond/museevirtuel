@@ -1411,6 +1411,14 @@
             "tasks": "Mes tâches à faire : {n}",
             "open": "Consulter mon groupe",
             "create": "Créer un groupe"
+        },
+        "echanges": {
+            "title": "Échanges",
+            "subtitle": "Les conversations de vos groupes avec leur aîné."
+        },
+        "visios": {
+            "title": "Visioconférences",
+            "subtitle": "Les visioconférences de vos cours et de vos groupes, à venir et passées."
         }
     },
     "breadcrumbs": {
