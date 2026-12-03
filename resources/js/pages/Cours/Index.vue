@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import {
-    BookMarked,
-    ChevronDown,
-    ChevronRight,
-    FolderOpen,
-} from 'lucide-vue-next';
+import { ChevronDown, ChevronRight, FolderOpen } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import EtudiantReferences from '@/components/cours/EtudiantReferences.vue';
 import EncadreProchaineEtape from '@/components/etudiant/tableau-bord/EncadreProchaineEtape.vue';
 import ListeAFaire from '@/components/etudiant/tableau-bord/ListeAFaire.vue';
 import ListeProchainesVisios from '@/components/shared/ListeProchainesVisios.vue';
@@ -28,36 +22,16 @@ type Projet = {
     cours_id: number;
 };
 
-type MesReference = {
-    id: number;
-    titre: string;
-    auteurs: { prenom: string; nom: string }[] | null;
-    annee: number | null;
-    type_source: string | null;
-    url: string | null;
-    doi: string | null;
-    publication: string | null;
-    ordre: number;
-    est_depuis_zotero: boolean;
-};
-
-type ZoteroConfig = {
-    configure: boolean;
-    synchronise_le: string | null;
-};
-
 type Props = {
     projets: Projet[];
     prochaineEtape: ProchaineEtape | null;
     aFaire: ElementAFaire[];
     prochainesVisios: ProchaineVisio[];
-    mesReferences: MesReference[];
-    zoteroConfig: ZoteroConfig;
 };
 
 defineProps<Props>();
 
-const ouvert = ref({ projets: true, references: true });
+const ouvert = ref({ projets: true });
 
 function projetUrl(projet: Projet): string {
     return `/cours/${projet.cours_id}/classes/${projet.classe_id}/groupes/${projet.groupe_id}/projets/${projet.type_projet.id}/edit`;
@@ -160,30 +134,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
                             />
                         </Link>
                     </div>
-                </CardContent>
-            </Card>
-
-            <!-- Section : Mes références bibliographiques -->
-            <Card>
-                <CardHeader class="flex flex-row items-center justify-between">
-                    <button
-                        type="button"
-                        class="flex cursor-pointer items-center gap-2 text-left select-none"
-                        @click="ouvert.references = !ouvert.references"
-                    >
-                        <BookMarked class="h-5 w-5" />
-                        <CardTitle>Mes références</CardTitle>
-                        <ChevronDown
-                            class="h-4 w-4 text-muted-foreground transition-transform"
-                            :class="{ '-rotate-180': ouvert.references }"
-                        />
-                    </button>
-                </CardHeader>
-                <CardContent v-show="ouvert.references">
-                    <EtudiantReferences
-                        :references="mesReferences"
-                        :zotero-config="zoteroConfig"
-                    />
                 </CardContent>
             </Card>
         </div>

@@ -603,6 +603,7 @@
         "group_diffusion": "Diffusion",
         "group_my_studies": "Mes études",
         "my_courses": "Mes cours",
+        "my_references": "Mes références",
         "museum": "Musée virtuel",
         "help": "Aide",
         "courses": "Cours",
@@ -1373,6 +1374,10 @@
             "open": "Ouvrir le cours",
             "projects": "Projets",
             "exchanges": "Échanges"
+        },
+        "references": {
+            "title": "Mes références",
+            "subtitle": "Vos sources bibliographiques, ajoutées manuellement ou synchronisées avec Zotero."
         }
     },
     "breadcrumbs": {

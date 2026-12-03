@@ -44,8 +44,6 @@ class TableauBordEtudiantProps
             'prochaineEtape' => $this->prochaineEtapeEtudiant->pourEtudiant($user, $projetsOuverts),
             'aFaire' => $this->listeAFaireEtudiant->pourEtudiant($user, $cours, $projetsOuverts),
             'prochainesVisios' => $this->prochainesVisios($user, $cours->pluck('id')),
-            'mesReferences' => $this->mesReferences($user),
-            'zoteroConfig' => $this->zoteroConfig($user),
         ];
     }
 
@@ -87,29 +85,5 @@ class TableauBordEtudiantProps
             ->limit(10)
             ->get()
             ->pipe(fn ($visios) => VisioConferenceResource::collection($visios)->resolve());
-    }
-
-    /**
-     * Retourne les références personnelles de l'étudiant.
-     */
-    private function mesReferences(User $user): Collection
-    {
-        return $user->etudiantReferences()->get()->map(fn ($r) => [
-            ...$r->only('id', 'titre', 'auteurs', 'annee', 'type_source', 'url', 'doi', 'publication', 'ordre'),
-            'est_depuis_zotero' => $r->estDepuisZotero(),
-        ]);
-    }
-
-    /**
-     * Retourne l'état de la configuration Zotero de l'étudiant.
-     *
-     * @return array{configure: bool, synchronise_le: string|null}
-     */
-    private function zoteroConfig(User $user): array
-    {
-        return [
-            'configure' => $user->zoteroCredential !== null,
-            'synchronise_le' => $user->zoteroCredential?->synchronise_le?->toIso8601String(),
-        ];
     }
 }

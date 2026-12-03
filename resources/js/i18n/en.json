@@ -604,6 +604,7 @@
         "group_diffusion": "Publishing",
         "group_my_studies": "My studies",
         "my_courses": "My courses",
+        "my_references": "My references",
         "museum": "Virtual museum",
         "help": "Help",
         "courses": "Courses",
@@ -1374,6 +1375,10 @@
             "open": "Open course",
             "projects": "Projects",
             "exchanges": "Exchanges"
+        },
+        "references": {
+            "title": "My references",
+            "subtitle": "Your bibliographic sources, added manually or synced with Zotero."
         }
     },
     "breadcrumbs": {

@@ -50,3 +50,23 @@ export type CoursEtudiant = {
     projets: string[];
     echeancier: { faites: number; total: number };
 };
+
+// Types des props de la page Mes références (Etudiant/References/Index).
+
+export type ReferenceEtudiant = {
+    id: number;
+    titre: string;
+    auteurs: { prenom: string; nom: string }[] | null;
+    annee: number | null;
+    type_source: string | null;
+    url: string | null;
+    doi: string | null;
+    publication: string | null;
+    ordre: number;
+    est_depuis_zotero: boolean;
+};
+
+export type ZoteroConfig = {
+    configure: boolean;
+    synchronise_le: string | null;
+};

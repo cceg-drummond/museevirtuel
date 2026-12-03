@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    BookMarked,
     BookOpen,
     CalendarDays,
     CircleHelp,
@@ -48,6 +49,7 @@ import { index as temoinsIndex } from '@/routes/enseignant/temoins';
 import { index as thematiquesIndex } from '@/routes/enseignant/thematiques';
 import { index as visiosIndex } from '@/routes/enseignant/visios';
 import { index as coursEtudiantMesCours } from '@/routes/etudiant/cours';
+import { index as referencesEtudiantIndex } from '@/routes/etudiant/references';
 import { index as guide } from '@/routes/guide';
 import { accueil as museeAccueil } from '@/routes/musee/public';
 import { edit as editProfile } from '@/routes/profile';
@@ -251,6 +253,11 @@ function buildGroupesEtudiant(): GroupeNav[] {
                     title: t('sidebar.my_courses'),
                     href: coursEtudiantMesCours.url(),
                     icon: Library,
+                },
+                {
+                    title: t('sidebar.my_references'),
+                    href: referencesEtudiantIndex.url(),
+                    icon: BookMarked,
                 },
                 ...buildEtudiantItems(),
             ],
