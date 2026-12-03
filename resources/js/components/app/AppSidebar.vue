@@ -2,7 +2,6 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookMarked,
-    BookOpen,
     CalendarDays,
     CircleHelp,
     Copy,
@@ -58,56 +57,11 @@ import { index as visiosEtudiantIndex } from '@/routes/etudiant/visios';
 import { index as guide } from '@/routes/guide';
 import { accueil as museeAccueil } from '@/routes/musee/public';
 import { edit as editProfile } from '@/routes/profile';
-import type { CoursSidebar, GroupeSidebar, NavData, NavItem } from '@/types';
+import type { NavItem } from '@/types';
 
 const { t } = useI18n();
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-const navData = computed(() => page.props.navData as NavData | null);
-
-/**
- * Construit les items de navigation hiérarchiques pour un étudiant
- * à partir des données navData partagées par le middleware.
- */
-function buildEtudiantItems(): NavItem[] {
-    const cours = navData.value?.cours ?? [];
-
-    // L'étudiant n'est que dans une seule classe par cours :
-    // - le cours mène directement à sa classe (href sur la classe)
-    // - le groupe est un lien direct vers la page du groupe
-    return cours.map((c: CoursSidebar) => ({
-        title: `${c.code}–${c.groupe}`,
-        href: c.classes[0]
-            ? `/cours/${c.id}/classes/${c.classes[0].id}`
-            : undefined,
-        icon: BookOpen,
-        children: c.classes.flatMap((cl) =>
-            cl.groupes.map((g: GroupeSidebar) => ({
-                title: `${t('sidebar.group')} ${g.numero}`,
-                href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}`,
-                children: [
-                    {
-                        title: t('sidebar.projects'),
-                        href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}/projets`,
-                        children: g.projets.map((p) => ({
-                            title: p.titre,
-                            href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}/projets/${p.type_projet_id}/edit`,
-                        })),
-                    },
-                    ...(g.hasTemoin
-                        ? [
-                              {
-                                  title: t('sidebar.discussion_temoin'),
-                                  href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}/echanges`,
-                              },
-                          ]
-                        : []),
-                ],
-            })),
-        ),
-    }));
-}
-
 type GroupeNav = { label?: string; items: NavItem[] };
 
 /**
@@ -255,7 +209,6 @@ function buildGroupesEtudiant(): GroupeNav[] {
                 },
             ],
         },
-        // L'arborescence des cours reste ici jusqu'à ce que les pages Mes projets, Mes groupes… la remplacent
         {
             label: t('sidebar.group_my_studies'),
             items: [
@@ -274,7 +227,6 @@ function buildGroupesEtudiant(): GroupeNav[] {
                     href: referencesEtudiantIndex.url(),
                     icon: BookMarked,
                 },
-                ...buildEtudiantItems(),
             ],
         },
         {

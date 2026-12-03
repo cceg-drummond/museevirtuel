@@ -48,7 +48,7 @@ Propositions validées le 1er déc. 2026 :
 | 9 | Page « Mes projets » : une carte par cours (nombre de projets disponibles) → « Consulter les projets » (cartes ProjetCard du groupe de l'étudiant) ; carte de cours partagée avec l'échéancier ; retrait de la section de l'accueil | Fait, à valider |
 | 10 | Page « Mes groupes » : une carte par cours (groupe, membres, aîné, mes tâches à faire) → « Consulter mon groupe » (page groupe existante) ou « Créer un groupe » ; groupe « Mon équipe » dans la sidebar | Fait, à valider |
 | 11 | Pages « Échanges » et « Visioconférences » étudiant (listes ; la gestion reste dans le groupe / le cours) ; listes partagées avec l'enseignant (ListeConversations, TableauVisios) | Fait, à valider |
-| 12 | Retirer l'arborescence des cours de la sidebar étudiant | |
+| 12 | Retirer l'arborescence des cours de la sidebar étudiant | Fait, à valider |
 | 13 | Validation : tests, Pint, types, lint, essai manuel (sans cours, cours verrouillé, sombre, mobile, clavier) | |
 
 ## Points ouverts
