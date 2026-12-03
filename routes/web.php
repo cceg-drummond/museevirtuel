@@ -25,6 +25,7 @@ use App\Http\Controllers\Enseignant\ProjetsEnseignantController;
 use App\Http\Controllers\Enseignant\QuestionsEnseignantController;
 use App\Http\Controllers\Enseignant\ThematiqueController;
 use App\Http\Controllers\Etudiant\CoursEtudiantController;
+use App\Http\Controllers\Etudiant\EcheancierEtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
 use App\Http\Controllers\Etudiant\ReferencesEtudiantController;
@@ -514,6 +515,9 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
     Route::get('/etudiant/cours', CoursEtudiantController::class)
         ->name('etudiant.cours.index');
 
+    Route::get('/etudiant/echeancier', [EcheancierEtudiantController::class, 'index'])
+        ->name('etudiant.echeancier.index');
+
     // Références personnelles de l'étudiant
     Route::get('/etudiant/references', ReferencesEtudiantController::class)
         ->name('etudiant.references.index');
@@ -536,6 +540,9 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
 
     // Routes sur un cours spécifique — bloquées si le cours est verrouillé
     Route::middleware('cours.accessible')->group(function () {
+        Route::get('/etudiant/echeancier/{cours}', [EcheancierEtudiantController::class, 'show'])
+            ->name('etudiant.echeancier.show');
+
         // Notes collaboratives du groupe
         Route::post('/cours/{cours}/classes/{classe}/groupes/{groupe}/notes', [GroupeNoteController::class, 'store'])
             ->name('groupes.notes.store');

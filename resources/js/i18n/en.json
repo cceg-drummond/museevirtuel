@@ -605,6 +605,7 @@
         "group_my_studies": "My studies",
         "my_courses": "My courses",
         "my_references": "My references",
+        "my_schedule": "My schedule",
         "museum": "Virtual museum",
         "help": "Help",
         "courses": "Courses",
@@ -1379,6 +1380,14 @@
         "references": {
             "title": "My references",
             "subtitle": "Your bibliographic sources, added manually or synced with Zotero."
+        },
+        "echeancier": {
+            "title": "My schedule",
+            "subtitle": "Choose a course to see its steps and check the ones you have finished.",
+            "show_subtitle": "The course steps, week by week. Check the ones you have finished.",
+            "no_step": "No step in this course schedule.",
+            "steps": "{n} / {total} steps checked",
+            "open": "View schedule"
         }
     },
     "breadcrumbs": {

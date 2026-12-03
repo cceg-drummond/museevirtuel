@@ -59,4 +59,12 @@ class EcheancierEtape extends Model
             fn (Builder $q) => $q->where('user_id', $user->id)->where('is_done', true)
         );
     }
+
+    /**
+     * Garde les étapes que l'étudiant a cochées.
+     */
+    public function scopeCocheesPar(Builder $query, User $user): void
+    {
+        $query->whereHas('etudiantProgress', fn (Builder $q) => $q->where('user_id', $user->id)->where('is_done', true));
+    }
 }

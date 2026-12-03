@@ -70,3 +70,23 @@ export type ZoteroConfig = {
     configure: boolean;
     synchronise_le: string | null;
 };
+
+// Types de l'échéancier étudiant (Classes/Show et Etudiant/Echeancier/*).
+
+export type EtapeEcheancierEtudiant = {
+    id: number;
+    semaine: number;
+    etape: string;
+    is_done: boolean;
+    ordre: number;
+    etudiant_done: boolean;
+};
+
+export type CoursEcheancierEtudiant = {
+    id: number;
+    nom_cours: string;
+    code: string;
+    groupe: string;
+    etapes_count: number;
+    etapes_faites_count: number;
+};

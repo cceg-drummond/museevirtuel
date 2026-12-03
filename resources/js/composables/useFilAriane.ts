@@ -16,6 +16,7 @@ import { index as questionsIndex } from '@/routes/enseignant/questions';
 import { index as temoinsIndex } from '@/routes/enseignant/temoins';
 import { index as thematiquesIndex } from '@/routes/enseignant/thematiques';
 import { index as visiosIndex } from '@/routes/enseignant/visios';
+import { index as echeancierEtudiantIndex } from '@/routes/etudiant/echeancier';
 import { index as typesProjetsIndex } from '@/routes/types-projets';
 import type { BreadcrumbItem, NavData } from '@/types';
 
@@ -111,14 +112,22 @@ export function useFilAriane() {
      * Retourne la page « Échéancier » de l'enseignant.
      */
     function echeancier(): BreadcrumbItem {
-        return { title: t('breadcrumbs.schedule'), href: echeancierIndex.url() };
+        return estEtudiant()
+            ? {
+                  title: t('etudiant.echeancier.title'),
+                  href: echeancierEtudiantIndex.url(),
+              }
+            : { title: t('breadcrumbs.schedule'), href: echeancierIndex.url() };
     }
 
     /**
      * Retourne la collection « Banque de questions » de l'enseignant.
      */
     function questions(): BreadcrumbItem {
-        return { title: t('breadcrumbs.questions'), href: questionsIndex.url() };
+        return {
+            title: t('breadcrumbs.questions'),
+            href: questionsIndex.url(),
+        };
     }
 
     /**
@@ -226,10 +235,26 @@ export function useFilAriane() {
     }
 
     return {
-        accueil, administration, cours, classes, groupes,
-        projets, temoins, visios, echanges, echeancier, questions, gabarits, medias, thematiques, unCours,
-        cheminCours, uneClasse, cheminClasse,
-        cheminDepuisUrl, typesProjets,
+        accueil,
+        administration,
+        cours,
+        classes,
+        groupes,
+        projets,
+        temoins,
+        visios,
+        echanges,
+        echeancier,
+        questions,
+        gabarits,
+        medias,
+        thematiques,
+        unCours,
+        cheminCours,
+        uneClasse,
+        cheminClasse,
+        cheminDepuisUrl,
+        typesProjets,
         courant,
         t,
     };

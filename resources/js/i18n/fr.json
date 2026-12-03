@@ -604,6 +604,7 @@
         "group_my_studies": "Mes études",
         "my_courses": "Mes cours",
         "my_references": "Mes références",
+        "my_schedule": "Mon échéancier",
         "museum": "Musée virtuel",
         "help": "Aide",
         "courses": "Cours",
@@ -1378,6 +1379,14 @@
         "references": {
             "title": "Mes références",
             "subtitle": "Vos sources bibliographiques, ajoutées manuellement ou synchronisées avec Zotero."
+        },
+        "echeancier": {
+            "title": "Mon échéancier",
+            "subtitle": "Choisissez un cours pour consulter ses étapes et cocher celles que vous avez terminées.",
+            "show_subtitle": "Les étapes du cours, semaine par semaine. Cochez celles que vous avez terminées.",
+            "no_step": "Aucune étape dans l'échéancier de ce cours.",
+            "steps": "{n} / {total} étapes cochées",
+            "open": "Consulter l'échéancier"
         }
     },
     "breadcrumbs": {

@@ -49,6 +49,7 @@ import { index as temoinsIndex } from '@/routes/enseignant/temoins';
 import { index as thematiquesIndex } from '@/routes/enseignant/thematiques';
 import { index as visiosIndex } from '@/routes/enseignant/visios';
 import { index as coursEtudiantMesCours } from '@/routes/etudiant/cours';
+import { index as echeancierEtudiantIndex } from '@/routes/etudiant/echeancier';
 import { index as referencesEtudiantIndex } from '@/routes/etudiant/references';
 import { index as guide } from '@/routes/guide';
 import { accueil as museeAccueil } from '@/routes/musee/public';
@@ -242,6 +243,11 @@ function buildGroupesEtudiant(): GroupeNav[] {
                     title: t('sidebar.home'),
                     href: coursEtudiantIndex.url(),
                     icon: Home,
+                },
+                {
+                    title: t('sidebar.my_schedule'),
+                    href: echeancierEtudiantIndex.url(),
+                    icon: CalendarDays,
                 },
             ],
         },
