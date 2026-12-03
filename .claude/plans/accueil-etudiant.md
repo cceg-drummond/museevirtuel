@@ -42,7 +42,7 @@ Propositions validées le 1er déc. 2026 :
 | 3 | Liste « À faire » : prop `aFaire` (étapes d'échéancier, tâches de groupe, retards, votes de remise en attente — règle du vote vérifiée ici) + composant + tests Pest | Fait, à valider |
 | 4 | « Prochaines visioconférences » au format de la maquette (encadré de date, Rejoindre) ; retrait de l'ancienne section | Fait, à valider |
 | 5 | Structure de la sidebar étudiant : groupes Général / Mes études / Mon équipe / Diffusion (entrées ajoutées au fil des pages ; l'arborescence des cours reste jusqu'à l'étape 12) | Fait, à valider |
-| 6 | Page « Mes cours » : cartes de cours (groupe, projet, aîné, avancement de l'échéancier, raccourcis Projet / Échéancier / Échanges, sans statut) + tests Pest ; retrait de la liste des cours de l'accueil | |
+| 6 | Page « Mes cours » : cartes de cours (groupe, projet, aîné, avancement de l'échéancier, raccourcis Projet / Échéancier / Échanges, sans statut) + tests Pest ; retrait de la liste des cours de l'accueil | Fait, à valider |
 | 7 | Page « Mes références » (route, contrôleur, page) ; retrait de la section de l'accueil + tests Pest | |
 | 8 | Page « Mon échéancier » : étapes de tous les cours, cases à cocher (route `toggle-etudiant` existante) | |
 | 9 | Page « Mes projets » : tous les projets de l'étudiant avec leur statut ; retrait de la section de l'accueil | |

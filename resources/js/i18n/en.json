@@ -603,6 +603,7 @@
         "group_teaching": "Teaching",
         "group_diffusion": "Publishing",
         "group_my_studies": "My studies",
+        "my_courses": "My courses",
         "museum": "Virtual museum",
         "help": "Help",
         "courses": "Courses",
@@ -1362,6 +1363,18 @@
         "source_url": "URL link",
         "source_upload": "Upload a file",
         "delete_confirm": "Delete this media?"
+    },
+    "etudiant": {
+        "cours": {
+            "title": "My courses",
+            "subtitle": "Your courses this term, with your group, your projects and your schedule.",
+            "no_group": "No group yet",
+            "schedule": "Schedule",
+            "steps_done": "{faites} of {total} steps",
+            "open": "Open course",
+            "projects": "Projects",
+            "exchanges": "Exchanges"
+        }
     },
     "breadcrumbs": {
         "home": "Home",

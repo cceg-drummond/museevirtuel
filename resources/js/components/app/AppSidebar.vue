@@ -47,6 +47,7 @@ import { index as questionsIndex } from '@/routes/enseignant/questions';
 import { index as temoinsIndex } from '@/routes/enseignant/temoins';
 import { index as thematiquesIndex } from '@/routes/enseignant/thematiques';
 import { index as visiosIndex } from '@/routes/enseignant/visios';
+import { index as coursEtudiantMesCours } from '@/routes/etudiant/cours';
 import { index as guide } from '@/routes/guide';
 import { accueil as museeAccueil } from '@/routes/musee/public';
 import { edit as editProfile } from '@/routes/profile';
@@ -231,7 +232,7 @@ function buildGroupesEnseignant(estAdmin: boolean): GroupeNav[] {
  * Construit les groupes de la barre latérale étudiant (maquette A, issue #36).
  */
 function buildGroupesEtudiant(): GroupeNav[] {
-    const groupes: GroupeNav[] = [
+    return [
         {
             label: t('sidebar.group_general'),
             items: [
@@ -242,8 +243,18 @@ function buildGroupesEtudiant(): GroupeNav[] {
                 },
             ],
         },
-        // L'arborescence des cours reste ici jusqu'à ce que les pages Mes cours, Mes projets… la remplacent
-        { label: t('sidebar.group_my_studies'), items: buildEtudiantItems() },
+        // L'arborescence des cours reste ici jusqu'à ce que les pages Mes projets, Mes groupes… la remplacent
+        {
+            label: t('sidebar.group_my_studies'),
+            items: [
+                {
+                    title: t('sidebar.my_courses'),
+                    href: coursEtudiantMesCours.url(),
+                    icon: Library,
+                },
+                ...buildEtudiantItems(),
+            ],
+        },
         {
             label: t('sidebar.group_diffusion'),
             items: [
@@ -255,9 +266,6 @@ function buildGroupesEtudiant(): GroupeNav[] {
             ],
         },
     ];
-
-    // Un étudiant sans cours n'a pas d'arborescence : on n'affiche pas un titre de groupe vide
-    return groupes.filter((groupe) => groupe.items.length > 0);
 }
 
 const groupesNav = computed((): GroupeNav[] => {

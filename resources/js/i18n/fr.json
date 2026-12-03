@@ -602,6 +602,7 @@
         "group_teaching": "Enseignement",
         "group_diffusion": "Diffusion",
         "group_my_studies": "Mes études",
+        "my_courses": "Mes cours",
         "museum": "Musée virtuel",
         "help": "Aide",
         "courses": "Cours",
@@ -1361,6 +1362,18 @@
         "source_url": "Lien URL",
         "source_upload": "Télécharger un fichier",
         "delete_confirm": "Supprimer ce média ?"
+    },
+    "etudiant": {
+        "cours": {
+            "title": "Mes cours",
+            "subtitle": "Vos cours de la session, avec votre groupe, vos projets et votre échéancier.",
+            "no_group": "Pas encore de groupe",
+            "schedule": "Échéancier",
+            "steps_done": "{faites} étapes sur {total}",
+            "open": "Ouvrir le cours",
+            "projects": "Projets",
+            "exchanges": "Échanges"
+        }
     },
     "breadcrumbs": {
         "home": "Accueil",

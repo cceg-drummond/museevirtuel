@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
-    BookOpen,
     BookMarked,
     ChevronDown,
     ChevronRight,
-    ExternalLink,
     FolderOpen,
-    Users,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -15,30 +12,12 @@ import EtudiantReferences from '@/components/cours/EtudiantReferences.vue';
 import EncadreProchaineEtape from '@/components/etudiant/tableau-bord/EncadreProchaineEtape.vue';
 import ListeAFaire from '@/components/etudiant/tableau-bord/ListeAFaire.vue';
 import ListeProchainesVisios from '@/components/shared/ListeProchainesVisios.vue';
-import { Badge } from '@/components/ui/badge';
-import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { ProchaineVisio } from '@/types/enseignant';
 import type { ElementAFaire, ProchaineEtape } from '@/types/etudiant';
-
-type Cours = {
-    id: number;
-    nom_cours: string;
-    description: string | null;
-    code: string;
-    groupe: string;
-    annee: number;
-    session: 'hiver' | 'ete' | 'automne';
-    enseignant: {
-        id: number;
-        prenom: string;
-        nom: string;
-    };
-    classe_id: number | null;
-};
 
 type Projet = {
     id: number;
@@ -67,14 +46,7 @@ type ZoteroConfig = {
     synchronise_le: string | null;
 };
 
-const sessionLabel: Record<string, string> = {
-    hiver: 'Hiver',
-    ete: 'Été',
-    automne: 'Automne',
-};
-
 type Props = {
-    cours: Cours[];
     projets: Projet[];
     prochaineEtape: ProchaineEtape | null;
     aFaire: ElementAFaire[];
@@ -116,7 +88,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
         <Head :title="$t('cours.index.page_title')" />
 
         <div class="flex flex-col gap-4 p-6">
-            <!-- En-tête : salutation et date du jour -->
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">
                     {{
@@ -136,66 +107,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [filAriane.accueil()]);
                 <ListeAFaire :elements="aFaire" />
                 <ListeProchainesVisios :visios="prochainesVisios" />
             </div>
-
-            <!-- Section : Mes cours (toujours ouverte) -->
-            <Card>
-                <CardHeader class="flex flex-row items-center gap-2">
-                    <BookOpen class="h-5 w-5" />
-                    <CardTitle>{{ $t('cours.index.heading_title') }}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div
-                        v-if="cours.length === 0"
-                        class="py-6 text-center text-sm text-muted-foreground"
-                    >
-                        {{ $t('cours.index.no_courses') }}
-                    </div>
-                    <div v-else class="flex flex-col divide-y">
-                        <div
-                            v-for="unCours in cours"
-                            :key="unCours.id"
-                            class="flex items-center justify-between gap-4 py-3"
-                        >
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-sm font-medium">{{
-                                        unCours.nom_cours
-                                    }}</span>
-                                    <span
-                                        class="font-mono text-xs text-muted-foreground"
-                                    >
-                                        {{ unCours.code }} — Groupe
-                                        {{ unCours.groupe }}
-                                    </span>
-                                    <Badge variant="outline" class="text-xs">
-                                        {{ sessionLabel[unCours.session] }}
-                                        {{ unCours.annee }}
-                                    </Badge>
-                                </div>
-                                <div
-                                    class="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"
-                                >
-                                    <Users class="h-3 w-3" />
-                                    {{ unCours.enseignant.prenom }}
-                                    {{ unCours.enseignant.nom }}
-                                </div>
-                            </div>
-                            <BoutonTooltip
-                                :texte="$t('cours.index.my_sections')"
-                                size="sm"
-                                variant="outline"
-                                as-child
-                            >
-                                <Link
-                                    :href="`/cours/${unCours.id}/classes/${unCours.classe_id}`"
-                                >
-                                    <ExternalLink class="h-4 w-4" />
-                                </Link>
-                            </BoutonTooltip>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
 
             <!-- Section : Mes projets -->
             <Card>

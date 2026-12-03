@@ -35,3 +35,18 @@ export type ElementAFaire =
           semaine: number;
           titre: string;
       };
+
+// Types des props de la page Mes cours (Etudiant/Cours/Index).
+
+export type CoursEtudiant = {
+    id: number;
+    nom_cours: string;
+    code: string;
+    groupe: string;
+    enseignant: { prenom: string; nom: string };
+    classe_id: number | null;
+    mon_groupe: { id: number; numero: number | null } | null;
+    temoin: { prenom: string; nom: string } | null;
+    projets: string[];
+    echeancier: { faites: number; total: number };
+};

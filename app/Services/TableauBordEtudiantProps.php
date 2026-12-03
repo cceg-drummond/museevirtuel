@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Http\Resources\VisioConferenceResource;
-use App\Models\Cours;
 use App\Models\Groupe;
 use App\Models\ProjetRecherche;
 use App\Models\User;
@@ -35,14 +34,12 @@ class TableauBordEtudiantProps
     {
         $cours = $user->coursInscrits()
             ->where('is_verrouille', false)
-            ->with('enseignant:id,prenom,nom')
             ->orderBy('nom_cours')
             ->get();
 
         $projetsOuverts = $this->projetsOuvertsEtudiant->pourEtudiant($user, $cours->pluck('id'));
 
         return [
-            'cours' => $this->cours($user, $cours),
             'projets' => $this->projets($user),
             'prochaineEtape' => $this->prochaineEtapeEtudiant->pourEtudiant($user, $projetsOuverts),
             'aFaire' => $this->listeAFaireEtudiant->pourEtudiant($user, $cours, $projetsOuverts),
@@ -50,23 +47,6 @@ class TableauBordEtudiantProps
             'mesReferences' => $this->mesReferences($user),
             'zoteroConfig' => $this->zoteroConfig($user),
         ];
-    }
-
-    /**
-     * Retourne les cours avec la classe (section) de l'étudiant, pour lier directement sa page de classe.
-     */
-    private function cours(User $user, Collection $cours): Collection
-    {
-        $classesParCours = $user->classesInscrites()
-            ->whereIn('classes.cours_id', $cours->pluck('id'))
-            ->get(['classes.id', 'classes.cours_id'])
-            ->keyBy('cours_id');
-
-        return $cours->map(fn (Cours $c) => [
-            ...$c->only('id', 'nom_cours', 'description', 'code', 'groupe', 'annee', 'session'),
-            'enseignant' => $c->enseignant->only('id', 'prenom', 'nom'),
-            'classe_id' => $classesParCours->get($c->id)?->id,
-        ]);
     }
 
     /**

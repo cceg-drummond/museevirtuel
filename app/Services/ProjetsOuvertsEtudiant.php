@@ -30,16 +30,7 @@ class ProjetsOuvertsEtudiant
             ->withCount('membres')
             ->get()
             ->flatMap(fn (Groupe $groupe) => $groupe->projets->each->setRelation('groupe', $groupe))
-            ->filter(fn (ProjetRecherche $projet) => $this->estAccessible($projet))
+            ->filter(fn (ProjetRecherche $projet) => $projet->typeProjet->isAccessiblePour($projet->groupe->classe))
             ->values();
-    }
-
-    /**
-     * Indique si l'enseignant a rendu le type de projet accessible à la classe du groupe.
-     */
-    private function estAccessible(ProjetRecherche $projet): bool
-    {
-        return $projet->typeProjet->accessible
-            || $projet->typeProjet->classes->contains('id', $projet->groupe->classe_id);
     }
 }

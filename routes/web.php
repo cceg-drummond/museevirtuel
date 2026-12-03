@@ -24,6 +24,7 @@ use App\Http\Controllers\Enseignant\MediasEnseignantController;
 use App\Http\Controllers\Enseignant\ProjetsEnseignantController;
 use App\Http\Controllers\Enseignant\QuestionsEnseignantController;
 use App\Http\Controllers\Enseignant\ThematiqueController;
+use App\Http\Controllers\Etudiant\CoursEtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
 use App\Http\Controllers\Etudiant\ZoteroCredentialController;
@@ -508,6 +509,9 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
 
     Route::get('/etudiant', [EtudiantController::class, 'index'])
         ->name('etudiant.index');
+
+    Route::get('/etudiant/cours', CoursEtudiantController::class)
+        ->name('etudiant.cours.index');
 
     // Références personnelles de l'étudiant
     Route::post('/etudiant/references', [EtudiantReferenceController::class, 'store'])
