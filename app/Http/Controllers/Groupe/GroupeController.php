@@ -145,6 +145,7 @@ class GroupeController extends Controller
 
         $groupe->delete();
 
-        return redirect()->route('groupes.index', [$cours, $classe])->with('success', __('groupe.deleted'));
+        // groupes.index renvoie vers le formulaire de création : on retourne plutôt à la classe.
+        return redirect()->route('classes.show', [$cours, $classe])->with('success', __('groupe.deleted'));
     }
 }
