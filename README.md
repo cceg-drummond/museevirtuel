@@ -229,6 +229,6 @@ php artisan route:list
 |---------|-------|
 | `.env.example` | Modèle pour développement local (SQLite) |
 | `.env.docker.example` | Modèle pour production Docker (MySQL) |
-| `docker-compose.yml` | Dev Docker via Laravel Sail (MySQL 8.4) |
+| `compose.yaml` | Dev Docker via Laravel Sail (MySQL 8.4) |
 | `docker-compose.prod.yml` | Production Docker (app + queue + MySQL) |
 | `Dockerfile` | Image multi-stage : composer → node → php-fpm |
