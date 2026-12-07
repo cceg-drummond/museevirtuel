@@ -19,9 +19,16 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# Le service queue fournit sa propre commande (queue:work) : on l'exécute sans
+# relancer les migrations, déjà prises en charge par le conteneur app.
+if [ "$#" -gt 0 ]; then
+    exec "$@"
+fi
+
 # Migrations automatiques
 echo "==> Exécution des migrations..."
 php artisan migrate --force
 
-echo "==> Démarrage de PHP-FPM..."
-exec php-fpm
+# php-fpm seul n'écoute pas le port 80 : supervisord lance nginx + php-fpm
+echo "==> Démarrage de nginx + PHP-FPM..."
+exec supervisord -c /etc/supervisor/conf.d/supervisord.conf
