@@ -15,7 +15,6 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 | Laravel Fortify | 1.30+ |
 | Inertia.js (serveur) | 3.x |
 | Laravel Wayfinder | 0.1.x |
-| Laravel Sail (dev Docker) | 1.x |
 | Pest | 4.4+ |
 | Laravel Pint | 1.24+ |
 
@@ -37,7 +36,6 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 | Environnement | Moteur | Version |
 |---------------|--------|---------|
 | Développement local | SQLite | — |
-| Docker dev (Sail) | MySQL | 8.4 |
 | Production (Docker) | MySQL | 8.4 |
 
 ---
@@ -78,53 +76,6 @@ npm run dev
 ```
 
 L'application est accessible sur `http://muse.test` via Herd (ou `http://localhost:8000` avec `php artisan serve`).
-
----
-
-## Installation — Docker développement (Laravel Sail)
-
-### Prérequis
-
-- Docker Desktop
-
-### Étapes
-
-```bash
-# 1. Cloner le dépôt
-git clone <url-du-repo> muse
-cd muse
-
-# 2. Copier l'environnement et configurer pour MySQL (Sail)
-cp ..env.example ..env
-```
-
-Modifier `.env` pour utiliser MySQL au lieu de SQLite :
-
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=mysql
-DB_PORT=3306
-DB_DATABASE=muse
-DB_USERNAME=sail
-DB_PASSWORD=password
-```
-
-```bash
-# 3. Démarrer les conteneurs
-./vendor/bin/sail up -d
-
-# 4. Générer la clé d'application
-./vendor/bin/sail artisan key:generate
-
-# 5. Lancer les migrations
-./vendor/bin/sail artisan migrate
-
-# 6. Installer les dépendances Node et compiler les assets
-./vendor/bin/sail npm install
-./vendor/bin/sail npm run dev
-```
-
-L'application est accessible sur `http://localhost`.
 
 ---
 
@@ -181,7 +132,7 @@ touch database/database.sqlite
 php artisan migrate
 ```
 
-### Développement Docker (Sail) ou production → MySQL
+### MySQL (local ou production)
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -229,6 +180,5 @@ php artisan route:list
 |---------|-------|
 | `.env.example` | Modèle pour développement local (SQLite) |
 | `.env.docker.example` | Modèle pour production Docker (MySQL) |
-| `compose.yaml` | Dev Docker via Laravel Sail (MySQL 8.4) |
 | `docker-compose.prod.yml` | Production Docker (app + queue + MySQL) |
 | `Dockerfile` | Image multi-stage : composer → node → php-fpm |
