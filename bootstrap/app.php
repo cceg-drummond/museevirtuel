@@ -25,6 +25,17 @@ return Application::configure(basePath: dirname(__DIR__))
             ValidatePostSize::class,
         );
 
+        // En production, Cloudflare termine le HTTPS et joint l'app par un réseau Docker privé :
+        // sans cela, Laravel générerait des liens en http:// et verrait l'IP du proxy.
+        // Seules les adresses privées sont crues, car l'app n'est jamais exposée directement.
+        $middleware->trustProxies(at: [
+            '127.0.0.1',
+            '::1',
+            '10.0.0.0/8',
+            '172.16.0.0/12',
+            '192.168.0.0/16',
+        ]);
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

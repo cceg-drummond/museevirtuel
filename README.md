@@ -23,7 +23,7 @@ Application web Laravel/Vue pour la gestion de cours, projets de recherche et mu
 
 | Technologie | Version |
 |-------------|---------|
-| Node.js | 22 |
+| Node.js | 24 |
 | Vue | 3.5+ |
 | Vite | 7.x |
 | TypeScript | 5.2+ |
@@ -226,54 +226,21 @@ L'application est accessible sur `http://muse.test` via Herd.
 
 ## Production — Docker
 
-### Prérequis
+La procédure complète (préparation du serveur, Cloudflare, premier déploiement, sauvegardes, retour arrière, dépannage) est dans **[docs/deploiement-production.md](docs/deploiement-production.md)**.
 
-- Docker et Docker Compose sur le serveur
+Pour un serveur de test sans domaine ni Cloudflare (VPS OVH, accès par l'IP en HTTP) : **[docs/deploiement-ovh.md](docs/deploiement-ovh.md)**.
 
-### Étapes
-
-```bash
-# 1. Cloner le dépôt sur le serveur
-git clone <url-du-repo> muse
-cd muse
-
-# 2. Créer le fichier d'environnement de production (ignoré par git)
-cp .env.production.example .env.production
-#    Remplir au minimum :
-#    APP_KEY=      → php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
-#    APP_URL=      → ex. https://muse.exemple.com
-#    DB_PASSWORD=  → mot de passe fort
-
-# 3. Construire et démarrer
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-```
-
-Au démarrage, le conteneur `app` exécute les migrations, crée le lien `storage:link` et met en cache la config, les routes et les vues. L'application est servie sur le port `APP_PORT` (80 par défaut).
+Toutes les opérations (déploiement, mise à jour, sauvegarde, restauration, retour arrière) se font à la main avec `git` et `docker compose`, étape par étape, comme décrit dans ce document.
 
 | Service | Rôle |
 |---------|------|
-| `app` | nginx + php-fpm |
+| `app` | nginx + php-fpm ; applique les migrations au démarrage |
 | `queue` | `queue:work` : jobs FFmpeg et Whisper (timeout 900 s) |
+| `scheduler` | `schedule:work` : tâches planifiées |
+| `cloudflared` | Tunnel Cloudflare (HTTPS), si `TUNNEL_TOKEN` est rempli |
 | `mysql` | MySQL 8.4 |
 
-| Volume | Contenu |
-|--------|---------|
-| `mysql_data` | Base de données |
-| `storage_app` | `storage/app` : vidéos des groupes (privé) et images des musées (public) |
-| `whisper_models` | Modèles Whisper téléchargés |
-
-Commandes courantes :
-
-```bash
-# Logs
-docker compose -f docker-compose.prod.yml --env-file .env.production logs -f app queue
-
-# Mise à jour après un git pull
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-
-# Commande artisan ponctuelle
-docker compose -f docker-compose.prod.yml --env-file .env.production exec app php artisan <commande>
-```
+> Ne jamais lancer `php artisan db:seed` sans `--class` en production : il crée des données de démonstration et un compte administrateur au mot de passe connu.
 
 ---
 
@@ -309,5 +276,7 @@ php artisan route:list
 | `compose.yaml` | Dev : Sail (site, Vite, file d'attente, MySQL 8.4) |
 | `docker/8.5/` | Image Sail personnalisée (ajout de Whisper) |
 | `Dockerfile` | Image de production multi-stage : build PHP + Node → runtime nginx + php-fpm |
-| `docker-compose.prod.yml` | Production : app + queue + MySQL |
+| `docker-compose.prod.yml` | Production : app, queue, scheduler, tunnel Cloudflare, MySQL |
 | `docker/prod/` | Config nginx, PHP, supervisord et entrypoint de production |
+| `docs/deploiement-production.md` | Procédure de déploiement en production (domaine + Cloudflare) |
+| `docs/deploiement-ovh.md` | Déploiement de test sur un VPS OVH (IP, HTTP, sans Cloudflare) |

@@ -1,8 +1,8 @@
 # Docker Compose — PRODUCTION (le développement passe par Sail : compose.yaml).
+# Procédure complète : docs/deploiement-production.md
 #
-# Premier lancement :
-#   cp .env.production.example .env.production   # puis remplir APP_KEY, APP_URL, DB_PASSWORD
-#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Démarrage :
+#   docker compose -f docker-compose.prod.yml --env-file .env.production --profile tunnel up -d --wait
 #
 # --env-file sert à l'interpolation des ${...} ci-dessous ; env_file les transmet aux conteneurs.
 
@@ -10,7 +10,8 @@ x-app: &app
     build:
         context: .
         target: runtime
-    image: muse:latest
+    # Une étiquette par version (SHA Git, posée à la main dans .env.production) : permet le retour arrière.
+    image: 'muse:${MUSE_TAG:-latest}'
     restart: unless-stopped
     env_file: .env.production
     networks:
@@ -20,7 +21,8 @@ services:
     app:
         <<: *app
         ports:
-            - '${APP_PORT:-80}:80'
+            # Boucle locale par défaut : le public passe par Cloudflare, jamais directement par ce port.
+            - '${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:80'
         volumes:
             # storage/app entier : private (vidéos des groupes, disque local) ET public (images des musées).
             - storage_app:/var/www/html/storage/app
@@ -46,23 +48,54 @@ services:
             app:
                 condition: service_healthy
 
+    # Tâches planifiées de routes/console.php (ex. videos:reset-bloquees, chaque heure).
+    scheduler:
+        <<: *app
+        user: www-data
+        command: ['php', 'artisan', 'schedule:work']
+        healthcheck:
+            disable: true
+        volumes:
+            - storage_app:/var/www/html/storage/app
+        depends_on:
+            app:
+                condition: service_healthy
+
+    # Passerelle Cloudflare Tunnel : connexion sortante vers Cloudflare, aucun port à ouvrir.
+    # Activée avec --profile tunnel ; le jeton vient du tableau de bord Cloudflare Zero Trust.
+    cloudflared:
+        image: 'cloudflare/cloudflared:latest'
+        profiles: ['tunnel']
+        restart: unless-stopped
+        command: ['tunnel', '--no-autoupdate', 'run']
+        environment:
+            TUNNEL_TOKEN: '${TUNNEL_TOKEN:-}'
+        networks:
+            - muse
+        depends_on:
+            app:
+                condition: service_healthy
+
     mysql:
         image: 'mysql:8.4'
         restart: unless-stopped
         environment:
-            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
+            # Mot de passe root distinct de celui de l'application.
+            MYSQL_ROOT_PASSWORD: '${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manquant dans .env.production}'
             MYSQL_DATABASE: '${DB_DATABASE}'
             MYSQL_USER: '${DB_USERNAME}'
-            MYSQL_PASSWORD: '${DB_PASSWORD}'
+            MYSQL_PASSWORD: '${DB_PASSWORD:?DB_PASSWORD manquant dans .env.production}'
         volumes:
             - mysql_data:/var/lib/mysql
         networks:
             - muse
         healthcheck:
-            test: ['CMD', 'mysqladmin', 'ping', '-p${DB_PASSWORD}']
+            # $$ : variables lues dans le conteneur, pour ne pas écrire le mot de passe dans la config.
+            test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent']
             interval: 10s
             timeout: 5s
-            retries: 5
+            retries: 10
+            start_period: 30s
 
 networks:
     muse:

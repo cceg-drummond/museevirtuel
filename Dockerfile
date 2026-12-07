@@ -10,11 +10,12 @@
 # -----------------------------------------------------------------------------
 FROM php:8.5-fpm-bookworm AS base
 
+# Pas d'opcache dans la liste : il est intégré à PHP depuis 8.5 et n'est plus une extension à installer.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev libicu-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd zip intl bcmath opcache pcntl \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd zip intl bcmath pcntl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
@@ -27,8 +28,8 @@ WORKDIR /var/www/html
 FROM base AS build
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 # Couches séparées : les dépendances ne sont réinstallées que si les manifestes changent.
@@ -61,7 +62,9 @@ RUN apt-get update \
 
 # Whisper CLI pour les jobs TranscrireVideo / TranscrireGroupeMedia.
 # torch CPU : évite ~2 Go de bibliothèques CUDA inutiles sur un serveur sans GPU.
+# pip mis à jour d'abord : celui de Debian 12 rejette des paquets récents (noms normalisés autrement).
 RUN python3 -m venv /opt/whisper \
+    && /opt/whisper/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/whisper/bin/pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
     && /opt/whisper/bin/pip install --no-cache-dir openai-whisper
 

@@ -15,12 +15,12 @@
 
 | Clé | Valeur |
 |-----|--------|
-| Framework | Laravel 12 |
+| Framework | Laravel 13 |
 | PHP | 8.5 |
 | Tests | Pest 4 |
 | Style | Pint (`pint.json`) |
 | Base de données | MySQL |
-| Frontend | Vue 3 + Inertia.js v2 + Tailwind CSS v4 |
+| Frontend | Vue 3 + Inertia.js v3 + Tailwind CSS v4 |
 | Routes typées | Wayfinder v0 |
 | Auth | Laravel Fortify v1 |
 | Serveur local | Laravel Sail (Docker) ou Laravel Herd (`.test`) |
@@ -56,7 +56,7 @@
 - Éviter le N+1 : utiliser `with()` pour les relations dans les listes.
 - Utiliser la méthode `casts()` plutôt que `$casts`.
 - Jamais `env()` hors des fichiers `config/` — toujours `config('...')`.
-- Middleware dans `bootstrap/app.php` (pas de `Kernel.php` en Laravel 12).
+- Middleware dans `bootstrap/app.php` (pas de `Kernel.php` en Laravel 13).
 
 ---
 

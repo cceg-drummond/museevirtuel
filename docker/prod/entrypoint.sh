@@ -24,6 +24,8 @@ php artisan optimize
 
 # Après artisan (lancé en root) : sinon les caches et laravel.log créés ici
 # appartiendraient à root et php-fpm (www-data) ne pourrait plus y écrire.
-chown -R www-data:www-data storage bootstrap/cache
+# find plutôt que chown -R : seuls les fichiers fautifs sont touchés, sinon chaque
+# redémarrage reparcourrait toutes les vidéos accumulées dans storage.
+find storage bootstrap/cache ! -user www-data -exec chown www-data:www-data {} +
 
 exec supervisord -c /etc/supervisor/conf.d/supervisord.conf
