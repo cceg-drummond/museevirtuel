@@ -37,8 +37,13 @@ export default defineConfig({
                 },
             },
         }),
-        wayfinder({
-            formVariants: true,
-        }),
+        // L'étape node du Dockerfile n'a pas PHP : les types y sont générés à l'étape composer.
+        ...(process.env.SKIP_WAYFINDER
+            ? []
+            : [
+                  wayfinder({
+                      formVariants: true,
+                  }),
+              ]),
     ],
 });

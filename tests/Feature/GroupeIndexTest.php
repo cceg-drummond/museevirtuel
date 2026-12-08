@@ -630,3 +630,22 @@ test('la page du groupe indique qui peut gérer les membres', function () {
         ->get(route('groupes.show', [$ctx['cours'], $ctx['classe'], $groupe]))
         ->assertInertia(fn ($page) => $page->where('peutGererMembres', false));
 });
+
+// ─── destroy() ────────────────────────────────────────────────────────────────
+
+test('la suppression d\'un groupe ramène à la page de la classe', function () {
+    $ctx = creerScenarioGroupeIndex();
+
+    $groupe = Groupe::create([
+        'classe_id' => $ctx['classe']->id,
+        'created_by' => $ctx['etudiant']->id,
+    ]);
+    $groupe->membres()->attach($ctx['etudiant']->id);
+
+    $this->actingAs($ctx['enseignant'])
+        ->delete(route('groupes.destroy', [$ctx['cours'], $ctx['classe'], $groupe]))
+        ->assertRedirect(route('classes.show', [$ctx['cours'], $ctx['classe']]))
+        ->assertSessionHas('success', __('groupe.deleted'));
+
+    expect(Groupe::find($groupe->id))->toBeNull();
+});

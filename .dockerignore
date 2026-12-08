@@ -22,6 +22,8 @@ storage/framework/cache/
 storage/framework/sessions/
 storage/framework/views/
 storage/app/public/
+# Cache de paquets local : référence les dépendances de dev absentes de l'image (--no-dev)
+bootstrap/cache/*.php
 
 # Assets de dev (reconstruits dans le stage node-builder)
 # public/build/ est généré dans le Dockerfile multi-stage
