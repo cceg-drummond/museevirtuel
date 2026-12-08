@@ -18,10 +18,12 @@ RUN composer install \
 # Copier tout le code source (nécessaire pour php artisan wayfinder:generate)
 COPY . .
 
-# ..env minimal pour bootstrapper Laravel sans base de données
-RUN printf "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\nDB_CONNECTION=sqlite\nDB_DATABASE=/tmp/dummy.db\n" > ..env \
+# .env minimal pour bootstrapper Laravel sans base de données ;
+# les dossiers storage/framework sont exclus par .dockerignore mais requis au démarrage
+RUN printf "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\nDB_CONNECTION=sqlite\nDB_DATABASE=/tmp/dummy.db\n" > .env \
     && touch /tmp/dummy.db \
-    && php artisan wayfinder:generate --no-interaction
+    && mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions bootstrap/cache \
+    && php artisan wayfinder:generate --with-form --no-interaction
 
 
 # =============================================================================
@@ -46,7 +48,8 @@ COPY --from=composer-builder /app/resources/js/actions resources/js/actions
 COPY --from=composer-builder /app/resources/js/routes resources/js/routes
 COPY --from=composer-builder /app/resources/js/wayfinder resources/js/wayfinder
 
-RUN npm run build
+# Types Wayfinder déjà copiés depuis composer-builder : le plugin Vite (qui exige PHP) est désactivé
+RUN SKIP_WAYFINDER=1 npm run build
 
 
 # =============================================================================
