@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // En production, Caddy termine le TLS devant le conteneur : sans cette confiance,
+        // Laravel se croit en http et génère des URL d'assets bloquées (mixed content).
+        // « * » est sans risque : le conteneur n'est joignable que par le proxy.
+        $middleware->trustProxies(at: '*');
+
         // Remplace le ValidatePostSize de Laravel par notre version 2 Go
         // pour rester synchronisé avec la config PHP-FPM et Nginx.
         $middleware->replace(
