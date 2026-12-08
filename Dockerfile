@@ -71,6 +71,8 @@ RUN apk add --no-cache \
         mysql-client \
         nginx \
         supervisor \
+        # Montage et fusion des vidéos de groupe (ProcessVideoEdit, ProcessVideoMerge)
+        ffmpeg \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
@@ -95,9 +97,10 @@ RUN { \
 } > /usr/local/etc/php/conf.d/opcache.ini
 
 # Configuration PHP (upload et variables)
+# 2G : vidéos de groupe jusqu'à 2 Go (StoreGroupeVideoRequest, ValidatePostSize, docker/nginx.conf)
 RUN { \
-    echo 'post_max_size=100M'; \
-    echo 'upload_max_filesize=100M'; \
+    echo 'post_max_size=2G'; \
+    echo 'upload_max_filesize=2G'; \
     echo 'variables_order=EGPCS'; \
 } > /usr/local/etc/php/conf.d/app.ini
 
