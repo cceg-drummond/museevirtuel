@@ -59,6 +59,13 @@ onMounted(() => {
 type Onglet = 'crop' | 'rotate' | 'flip';
 const onglet = ref<Onglet>('rotate');
 
+// Déclaré ici : une assertion « as » dans un v-for n'est pas comprise par le parseur de templates
+const onglets: { key: Onglet; label: string }[] = [
+    { key: 'rotate', label: 'Pivoter' },
+    { key: 'flip', label: 'Retourner' },
+    { key: 'crop', label: 'Rogner' },
+];
+
 // ─── Formulaire de rotation / flip ───────────────────────────────────────────
 const transformForm = useForm({
     operation: '' as 'rotate' | 'flip',
@@ -239,11 +246,7 @@ function soumettre(form: any) {
         <!-- Onglets -->
         <div class="flex gap-1 rounded-lg border p-1">
             <button
-                v-for="tab in [
-                    { key: 'rotate', label: 'Pivoter' },
-                    { key: 'flip', label: 'Retourner' },
-                    { key: 'crop', label: 'Rogner' },
-                ] as { key: Onglet; label: string }[]"
+                v-for="tab in onglets"
                 :key="tab.key"
                 type="button"
                 class="flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors"

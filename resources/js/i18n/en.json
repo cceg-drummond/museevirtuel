@@ -68,7 +68,14 @@
         "platform": "Platform",
         "dashboard": "Dashboard",
         "settings": "Settings",
-        "logout": "Log out"
+        "logout": "Log out",
+        "switch_role": "Switch role",
+        "roles": {
+            "admin": "Administrator",
+            "enseignant": "Teacher",
+            "etudiant": "Student",
+            "personne_agee": "Witness"
+        }
     },
     "dashboard": {
         "page_title": "Dashboard"
@@ -294,7 +301,38 @@
             "temoins_decline": "Decline",
             "temoins_no_approved": "No witnesses approved by you.",
             "temoins_filter_search_placeholder": "Search by name or email…",
-            "temoins_filter_all_thematiques": "All thematic areas"
+            "temoins_filter_all_thematiques": "All thematic areas",
+            "dashboard": {
+                "greeting": "Hello, {prenom}",
+                "subtitle": "Here is the status of your courses and projects.",
+                "kpi_courses": "Courses",
+                "kpi_courses_detail": "{n} locked",
+                "kpi_classes": "Classes",
+                "kpi_classes_detail": "{n} enrolled student(s)",
+                "kpi_groups": "Groups",
+                "kpi_groups_detail": "{n} paired with an elder",
+                "kpi_projects": "Projects",
+                "kpi_projects_detail": "{n} late",
+                "kpi_elders": "Approved elders",
+                "kpi_elders_detail": "{n} awaiting approval",
+                "kpi_visios": "Upcoming video calls",
+                "kpi_visios_detail": "{n} this week",
+                "kpi_museum": "Museum publications",
+                "kpi_museum_detail": "{n} to approve",
+                "kpi_thematics": "Thematic areas",
+                "kpi_thematics_detail": "Visible in your institution",
+                "project_status": "Project status",
+                "project_status_subtitle": "All courses",
+                "projects_unit": "projects",
+                "elders_to_validate": "Elders to review",
+                "no_elders": "No pending elders.",
+                "review": "Review",
+                "upcoming_visios": "Upcoming video calls",
+                "no_visios": "No video call scheduled.",
+                "all_groups": "All groups",
+                "join": "Join",
+                "breadcrumb": "Dashboard"
+            }
         },
         "temoin_show": {
             "page_title": "Witness Profile",
@@ -315,6 +353,144 @@
             "consent_accepted": "Commitments accepted on",
             "consent_not_signed": "Commitments not signed",
             "signature": "Signature"
+        },
+        "cours": {
+            "title": "My courses",
+            "subtitle": "Manage your courses, their classes and student access.",
+            "header_classes": "Classes",
+            "header_groups": "Groups",
+            "header_project_types": "Project types",
+            "header_state": "Status",
+            "state_open": "Open",
+            "state_locked": "Locked"
+        },
+        "thematiques": {
+            "title": "Thematic areas",
+            "subtitle": "Thematic areas offered to witnesses and groups in your institution.",
+            "header_author": "Created by"
+        },
+        "classes": {
+            "title": "Classes",
+            "subtitle": "All the classes of your courses.",
+            "header_course": "Course",
+            "header_class": "Class",
+            "header_schedule": "Schedule",
+            "open": "Open the class",
+            "empty": "No classes yet."
+        },
+        "groupes": {
+            "title": "Groups of projects",
+            "subtitle": "All the student groups of your courses, with their paired elder.",
+            "header_group": "Group",
+            "header_members": "Members",
+            "header_projects": "Projects",
+            "header_elder": "Paired elder",
+            "no_elder": "To pair",
+            "open": "Open the group",
+            "empty": "No groups yet."
+        },
+        "projets": {
+            "title": "Projects",
+            "subtitle": "All the research projects of your groups, most recently updated first.",
+            "header_title": "Title",
+            "header_type": "Project type",
+            "header_status": "Status",
+            "header_deadline": "Deadline",
+            "header_submitted": "Submitted on",
+            "untitled": "Untitled",
+            "open": "Open the project",
+            "filter_all": "All",
+            "empty": "No projects for this filter.",
+            "status": {
+                "en_cours": "In progress",
+                "remis": "Submitted",
+                "en_retard": "Late",
+                "remis_en_retard": "Submitted late"
+            }
+        },
+        "temoins": {
+            "title": "Elders",
+            "subtitle": "Witnesses registered on your thematic areas, awaiting approval or approved by you."
+        },
+        "visios": {
+            "title": "Video calls",
+            "subtitle": "The video calls of all your courses. Schedule and start them from the course page.",
+            "tab_a_venir": "Upcoming",
+            "tab_passees": "Past",
+            "header_date": "Date",
+            "header_host": "Hosted by",
+            "state_en_cours": "Live",
+            "state_a_venir": "Upcoming",
+            "state_passee": "Past",
+            "recording": "Watch the recording",
+            "manage": "Manage in the course",
+            "empty": "No video calls."
+        },
+        "echanges": {
+            "title": "Exchanges",
+            "subtitle": "Conversations between your groups and their elder, most recently active first.",
+            "messages": "{n} message(s)",
+            "no_message": "No messages yet.",
+            "open": "Open the conversation",
+            "empty": "No group is paired with an elder yet."
+        },
+        "echeancier": {
+            "title": "Schedule",
+            "subtitle": "The schedule steps of all your courses.",
+            "week": "Week {n}",
+            "done": "Done",
+            "students_done": "{n} / {total} students",
+            "manage": "Manage in the course",
+            "no_step": "This course's schedule has no step yet.",
+            "empty": "You don't have any course yet.",
+            "open": "View schedule",
+            "steps": "{n} / {total} steps done"
+        },
+        "questions": {
+            "title": "Question bank",
+            "subtitle": "The question banks of the “question choice” sections of your project types. They are edited from the project type.",
+            "count": "{n} question(s)",
+            "open": "View questions",
+            "manage": "Manage in the project type",
+            "no_question": "This bank has no question yet.",
+            "empty": "None of your project types has a “question choice” section."
+        },
+        "gabarits": {
+            "title": "Templates",
+            "subtitle": "The templates offered when creating a course: objectives, references, schedule and project types.",
+            "objectives": "Objectives",
+            "references": "References",
+            "schedule": "Schedule",
+            "project_types": "Project types",
+            "objectives_count": "{n} objective(s)",
+            "references_count": "{n} reference(s)",
+            "steps_count": "{n} step(s)",
+            "project_types_count": "{n} project type(s)",
+            "week": "Week {n}",
+            "summative": "Summative",
+            "formative": "Formative",
+            "weight": "{n} %",
+            "sections": "Sections",
+            "open": "View template",
+            "none": "Nothing yet.",
+            "empty": "No course template.",
+            "how_to_use": "To use a template, check “Create with the template” when creating a course."
+        },
+        "medias": {
+            "title": "Media",
+            "subtitle": "The photos, audio recordings and documents uploaded by your groups. They are managed from the group page.",
+            "photos": "Photos",
+            "audios": "Audio",
+            "documents": "Documents",
+            "photos_count": "{n} photo(s)",
+            "audios_count": "{n} audio",
+            "documents_count": "{n} document(s)",
+            "open": "View media",
+            "manage": "Manage in the group",
+            "none": "No media of this type.",
+            "empty": "None of your groups has uploaded media yet.",
+            "by": "Uploaded by {nom} on {date}",
+            "transcribed": "Transcript available"
         }
     },
     "administration": {
@@ -388,7 +564,29 @@
         "section": "Section",
         "project_types": "Project types",
         "projects": "Projects",
-        "discussion_temoin": "PA chat"
+        "discussion_temoin": "Elders chat",
+        "brand": "Virtual museum",
+        "brand_tagline": "Your story, our story",
+        "dashboard": "Dashboard",
+        "group_general": "General",
+        "group_teaching": "Teaching",
+        "group_diffusion": "Publishing",
+        "museum": "Virtual museum",
+        "help": "Help",
+        "courses": "Courses",
+        "thematics": "Thematic areas",
+        "classes": "Classes",
+        "groups": "Groups of projects",
+        "projects_all": "Projects",
+        "elders": "Elders",
+        "group_resources": "Resources",
+        "group_community": "Community",
+        "visios": "Video calls",
+        "exchanges": "Exchanges",
+        "schedule": "Schedule",
+        "questions": "Question bank",
+        "templates": "Templates",
+        "media": "Media"
     },
     "settings": {
         "heading_title": "Settings",
@@ -1132,5 +1330,27 @@
         "source_url": "URL link",
         "source_upload": "Upload a file",
         "delete_confirm": "Delete this media?"
+    },
+    "breadcrumbs": {
+        "home": "Home",
+        "courses": "Courses",
+        "new_masculine": "New",
+        "edit": "Edit",
+        "section": "Section {n}",
+        "project_types": "Project types",
+        "edit_named": "Edit “{nom}”",
+        "administration": "Administration",
+        "thematics": "Thematic areas",
+        "new_feminine": "New",
+        "classes": "Classes",
+        "groups": "Groups of projects",
+        "projects": "Projects",
+        "elders": "Elders",
+        "visios": "Video calls",
+        "exchanges": "Exchanges",
+        "schedule": "Schedule",
+        "questions": "Question bank",
+        "templates": "Templates",
+        "media": "Media"
     }
 }

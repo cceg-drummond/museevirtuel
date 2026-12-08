@@ -69,7 +69,14 @@
         "platform": "Plateforme",
         "dashboard": "Tableau de bord",
         "settings": "Paramètres",
-        "logout": "Se déconnecter"
+        "logout": "Se déconnecter",
+        "switch_role": "Changer de rôle",
+        "roles": {
+            "admin": "Administrateur",
+            "enseignant": "Enseignant(e)",
+            "etudiant": "Étudiant(e)",
+            "personne_agee": "Témoin"
+        }
     },
     "dashboard": {
         "page_title": "Tableau de bord"
@@ -293,7 +300,38 @@
             "temoins_decline": "Décliner",
             "temoins_no_approved": "Aucun témoin approuvé par vous.",
             "temoins_filter_search_placeholder": "Rechercher par nom ou courriel…",
-            "temoins_filter_all_thematiques": "Toutes les thématiques"
+            "temoins_filter_all_thematiques": "Toutes les thématiques",
+            "dashboard": {
+                "greeting": "Bonjour, {prenom}",
+                "subtitle": "Voici l'état de vos cours et de vos projets.",
+                "kpi_courses": "Cours",
+                "kpi_courses_detail": "{n} verrouillé(s)",
+                "kpi_classes": "Classes",
+                "kpi_classes_detail": "{n} étudiant(s) inscrit(s)",
+                "kpi_groups": "Groupes",
+                "kpi_groups_detail": "{n} jumelé(s) à un aîné",
+                "kpi_projects": "Projets",
+                "kpi_projects_detail": "{n} en retard",
+                "kpi_elders": "Aînés approuvés",
+                "kpi_elders_detail": "{n} en attente d'approbation",
+                "kpi_visios": "Visios à venir",
+                "kpi_visios_detail": "dont {n} cette semaine",
+                "kpi_museum": "Publications au musée",
+                "kpi_museum_detail": "{n} à approuver",
+                "kpi_thematics": "Thématiques",
+                "kpi_thematics_detail": "Visibles dans votre établissement",
+                "project_status": "Statut des projets",
+                "project_status_subtitle": "Tous cours confondus",
+                "projects_unit": "projets",
+                "elders_to_validate": "Aînés à valider",
+                "no_elders": "Aucun aîné en attente.",
+                "review": "Examiner",
+                "upcoming_visios": "Prochaines visioconférences",
+                "no_visios": "Aucune visioconférence planifiée.",
+                "all_groups": "Tous les groupes",
+                "join": "Rejoindre",
+                "breadcrumb": "Tableau de bord"
+            }
         },
         "temoin_show": {
             "page_title": "Fiche du témoin",
@@ -314,6 +352,144 @@
             "consent_accepted": "Engagements acceptés le",
             "consent_not_signed": "Engagements non signés",
             "signature": "Signature"
+        },
+        "cours": {
+            "title": "Mes cours",
+            "subtitle": "Gérez vos cours, leurs classes et leur accès pour les étudiants.",
+            "header_classes": "Classes",
+            "header_groups": "Groupes",
+            "header_project_types": "Types de projet",
+            "header_state": "État",
+            "state_open": "Ouvert",
+            "state_locked": "Verrouillé"
+        },
+        "thematiques": {
+            "title": "Thématiques",
+            "subtitle": "Les thématiques proposées aux témoins et aux groupes de votre établissement.",
+            "header_author": "Créée par"
+        },
+        "classes": {
+            "title": "Classes",
+            "subtitle": "Toutes les classes de vos cours.",
+            "header_course": "Cours",
+            "header_class": "Classe",
+            "header_schedule": "Horaire",
+            "open": "Ouvrir la classe",
+            "empty": "Aucune classe pour l'instant."
+        },
+        "groupes": {
+            "title": "Groupes de projets",
+            "subtitle": "Tous les groupes d'étudiants de vos cours, avec leur aîné jumelé.",
+            "header_group": "Groupe",
+            "header_members": "Membres",
+            "header_projects": "Projets",
+            "header_elder": "Aîné jumelé",
+            "no_elder": "À jumeler",
+            "open": "Ouvrir le groupe",
+            "empty": "Aucun groupe pour l'instant."
+        },
+        "projets": {
+            "title": "Projets",
+            "subtitle": "Tous les projets de recherche de vos groupes, du plus récemment modifié au plus ancien.",
+            "header_title": "Titre",
+            "header_type": "Type de projet",
+            "header_status": "Statut",
+            "header_deadline": "Date limite",
+            "header_submitted": "Remis le",
+            "untitled": "Sans titre",
+            "open": "Ouvrir le projet",
+            "filter_all": "Tous",
+            "empty": "Aucun projet pour ce filtre.",
+            "status": {
+                "en_cours": "En cours",
+                "remis": "Remis",
+                "en_retard": "En retard",
+                "remis_en_retard": "Remis en retard"
+            }
+        },
+        "temoins": {
+            "title": "Aînés",
+            "subtitle": "Les témoins inscrits sur vos thématiques, en attente d'approbation ou approuvés par vous."
+        },
+        "visios": {
+            "title": "Visioconférences",
+            "subtitle": "Les visioconférences de tous vos cours. Elles se planifient et se démarrent depuis la page du cours.",
+            "tab_a_venir": "À venir",
+            "tab_passees": "Passées",
+            "header_date": "Date",
+            "header_host": "Animée par",
+            "state_en_cours": "En cours",
+            "state_a_venir": "À venir",
+            "state_passee": "Passée",
+            "recording": "Voir l'enregistrement",
+            "manage": "Gérer dans le cours",
+            "empty": "Aucune visioconférence."
+        },
+        "echanges": {
+            "title": "Échanges",
+            "subtitle": "Les conversations entre vos groupes et leur aîné, la plus récemment active d'abord.",
+            "messages": "{n} message(s)",
+            "no_message": "Aucun message pour l'instant.",
+            "open": "Ouvrir la conversation",
+            "empty": "Aucun groupe n'est encore jumelé à un aîné."
+        },
+        "echeancier": {
+            "title": "Échéancier",
+            "subtitle": "Les étapes de l'échéancier de tous vos cours.",
+            "week": "Semaine {n}",
+            "done": "Terminée",
+            "students_done": "{n} / {total} étudiants",
+            "manage": "Gérer dans le cours",
+            "no_step": "Aucune étape dans l'échéancier de ce cours.",
+            "empty": "Vous n'avez encore aucun cours.",
+            "open": "Consulter l'échéancier",
+            "steps": "{n} / {total} étapes terminées"
+        },
+        "questions": {
+            "title": "Banque de questions",
+            "subtitle": "Les banques de questions des sections « choix de questions » de vos types de projet. Elles se modifient depuis le type de projet.",
+            "count": "{n} question(s)",
+            "open": "Consulter les questions",
+            "manage": "Gérer dans le type de projet",
+            "no_question": "Aucune question dans cette banque.",
+            "empty": "Aucun de vos types de projet n'a de section « choix de questions »."
+        },
+        "gabarits": {
+            "title": "Gabarits",
+            "subtitle": "Les gabarits proposés à la création d'un cours : objectifs, références, échéancier et types de projet.",
+            "objectives": "Objectifs",
+            "references": "Références",
+            "schedule": "Échéancier",
+            "project_types": "Types de projet",
+            "objectives_count": "{n} objectif(s)",
+            "references_count": "{n} référence(s)",
+            "steps_count": "{n} étape(s)",
+            "project_types_count": "{n} type(s) de projet",
+            "week": "Semaine {n}",
+            "summative": "Sommatif",
+            "formative": "Formatif",
+            "weight": "{n} %",
+            "sections": "Sections",
+            "open": "Consulter le gabarit",
+            "none": "Aucun élément.",
+            "empty": "Aucun gabarit de cours.",
+            "how_to_use": "Pour utiliser un gabarit, cochez « Créer avec le gabarit » à la création d'un cours."
+        },
+        "medias": {
+            "title": "Médias",
+            "subtitle": "Les photos, enregistrements audio et documents déposés par vos groupes. Ils se gèrent depuis la page du groupe.",
+            "photos": "Photos",
+            "audios": "Audio",
+            "documents": "Documents",
+            "photos_count": "{n} photo(s)",
+            "audios_count": "{n} audio",
+            "documents_count": "{n} document(s)",
+            "open": "Consulter les médias",
+            "manage": "Gérer dans le groupe",
+            "none": "Aucun média de ce type.",
+            "empty": "Aucun de vos groupes n'a encore déposé de média.",
+            "by": "Déposé par {nom} le {date}",
+            "transcribed": "Transcription disponible"
         }
     },
     "administration": {
@@ -387,7 +563,29 @@
         "section": "Section",
         "project_types": "Types de projet",
         "projects": "Projets",
-        "discussion_temoin": "Échanges PA"
+        "discussion_temoin": "Échanges Personnes ainées",
+        "brand": "Musée virtuel",
+        "brand_tagline": "Votre histoire, notre histoire",
+        "dashboard": "Tableau de bord",
+        "group_general": "Général",
+        "group_teaching": "Enseignement",
+        "group_diffusion": "Diffusion",
+        "museum": "Musée virtuel",
+        "help": "Aide",
+        "courses": "Cours",
+        "thematics": "Thématiques",
+        "classes": "Classes",
+        "groups": "Groupes de projets",
+        "projects_all": "Projets",
+        "elders": "Aînés",
+        "group_resources": "Ressources",
+        "group_community": "Communauté",
+        "visios": "Visioconférences",
+        "exchanges": "Échanges",
+        "schedule": "Échéancier",
+        "questions": "Banque de questions",
+        "templates": "Gabarits",
+        "media": "Médias"
     },
     "settings": {
         "heading_title": "Paramètres",
@@ -1131,5 +1329,27 @@
         "source_url": "Lien URL",
         "source_upload": "Télécharger un fichier",
         "delete_confirm": "Supprimer ce média ?"
+    },
+    "breadcrumbs": {
+        "home": "Accueil",
+        "courses": "Cours",
+        "new_masculine": "Nouveau",
+        "edit": "Modifier",
+        "section": "Section {n}",
+        "project_types": "Types de projet",
+        "edit_named": "Modifier « {nom} »",
+        "administration": "Administration",
+        "thematics": "Thématiques",
+        "new_feminine": "Nouvelle",
+        "classes": "Classes",
+        "groups": "Groupes de projets",
+        "projects": "Projets",
+        "elders": "Aînés",
+        "visios": "Visioconférences",
+        "exchanges": "Échanges",
+        "schedule": "Échéancier",
+        "questions": "Banque de questions",
+        "templates": "Gabarits",
+        "media": "Médias"
     }
 }

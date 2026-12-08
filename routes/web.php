@@ -15,7 +15,14 @@ use App\Http\Controllers\Cours\CoursReferenceController;
 use App\Http\Controllers\Cours\EcheancierController;
 use App\Http\Controllers\Cours\TableauBordEtudiantController;
 use App\Http\Controllers\Cours\TransfererCoursController;
+use App\Http\Controllers\Enseignant\EchangesEnseignantController;
+use App\Http\Controllers\Enseignant\EcheancierEnseignantController;
 use App\Http\Controllers\Enseignant\EnseignantController;
+use App\Http\Controllers\Enseignant\GabaritsEnseignantController;
+use App\Http\Controllers\Enseignant\GroupesEnseignantController;
+use App\Http\Controllers\Enseignant\MediasEnseignantController;
+use App\Http\Controllers\Enseignant\ProjetsEnseignantController;
+use App\Http\Controllers\Enseignant\QuestionsEnseignantController;
 use App\Http\Controllers\Enseignant\ThematiqueController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
@@ -180,11 +187,26 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
     Route::get('/enseignant', [EnseignantController::class, 'index'])
         ->name('enseignant.index');
 
+    Route::get('/enseignant/cours', [CoursController::class, 'index'])
+        ->name('enseignant.cours.index');
+
     Route::get('/enseignant/cours/create', [CoursController::class, 'create'])
         ->name('enseignant.cours.create');
 
     Route::get('/enseignant/cours/{cours}/edit', [CoursController::class, 'edit'])
         ->name('enseignant.cours.edit');
+
+    Route::get('/enseignant/thematiques', [ThematiqueController::class, 'index'])
+        ->name('enseignant.thematiques.index');
+
+    Route::get('/enseignant/classes', [ClasseController::class, 'index'])
+        ->name('enseignant.classes.index');
+
+    Route::get('/enseignant/groupes', GroupesEnseignantController::class)
+        ->name('enseignant.groupes.index');
+
+    Route::get('/enseignant/projets', ProjetsEnseignantController::class)
+        ->name('enseignant.projets.index');
 
     Route::get('/enseignant/thematiques/create', [ThematiqueController::class, 'create'])
         ->name('enseignant.thematiques.create');
@@ -266,6 +288,39 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
         ->name('groupes.destroy');
 
     // Fiche détail + approbation / déclin des témoins liés aux thématiques de l'enseignant
+    Route::get('/enseignant/medias', [MediasEnseignantController::class, 'index'])
+        ->name('enseignant.medias.index');
+
+    Route::get('/enseignant/medias/{groupe}', [MediasEnseignantController::class, 'show'])
+        ->name('enseignant.medias.show');
+
+    Route::get('/enseignant/gabarits', [GabaritsEnseignantController::class, 'index'])
+        ->name('enseignant.gabarits.index');
+
+    Route::get('/enseignant/gabarits/{gabarit}', [GabaritsEnseignantController::class, 'show'])
+        ->name('enseignant.gabarits.show');
+
+    Route::get('/enseignant/questions', [QuestionsEnseignantController::class, 'index'])
+        ->name('enseignant.questions.index');
+
+    Route::get('/enseignant/questions/{section}', [QuestionsEnseignantController::class, 'show'])
+        ->name('enseignant.questions.show');
+
+    Route::get('/enseignant/echeancier', [EcheancierEnseignantController::class, 'index'])
+        ->name('enseignant.echeancier.index');
+
+    Route::get('/enseignant/echeancier/{cours}', [EcheancierEnseignantController::class, 'show'])
+        ->name('enseignant.echeancier.show');
+
+    Route::get('/enseignant/echanges', EchangesEnseignantController::class)
+        ->name('enseignant.echanges.index');
+
+    Route::get('/enseignant/visios', [VisioConferenceController::class, 'index'])
+        ->name('enseignant.visios.index');
+
+    Route::get('/enseignant/temoins', [TemoinApprobationController::class, 'index'])
+        ->name('enseignant.temoins.index');
+
     Route::get('/enseignant/temoins/{user}', [TemoinApprobationController::class, 'show'])
         ->name('enseignant.temoins.show');
 
