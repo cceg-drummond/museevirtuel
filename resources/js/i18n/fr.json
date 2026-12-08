@@ -304,7 +304,6 @@
             "dashboard": {
                 "greeting": "Bonjour, {prenom}",
                 "subtitle": "Voici l'état de vos cours et de vos projets.",
-                "illustration_alt": "Un aîné en fauteuil roulant discute avec une enseignante et un étudiant. CCEG — Votre histoire, notre histoire",
                 "kpi_courses": "Cours",
                 "kpi_courses_detail": "{n} verrouillé(s)",
                 "kpi_classes": "Classes",

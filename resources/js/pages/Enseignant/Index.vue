@@ -14,7 +14,6 @@ import {
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AnneauStatuts from '@/components/enseignant/tableau-bord/AnneauStatuts.vue';
-import BandeauIllustration from '@/components/enseignant/tableau-bord/BandeauIllustration.vue';
 import CarteIndicateur from '@/components/enseignant/tableau-bord/CarteIndicateur.vue';
 import CarteListe from '@/components/enseignant/tableau-bord/CarteListe.vue';
 import { Button } from '@/components/ui/button';
@@ -134,8 +133,6 @@ function rejoindreVisio(jitsiRoom: string): void {
                     </Link>
                 </Button>
             </div>
-
-            <BandeauIllustration />
 
             <!-- ─── Indicateurs ─────────────────────────────────────────── -->
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
