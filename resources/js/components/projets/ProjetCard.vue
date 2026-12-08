@@ -13,41 +13,7 @@ import {
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import typesProjets from '@/routes/types-projets';
-
-type Etudiant = {
-    id: number;
-    prenom: string;
-    nom: string;
-};
-
-type ConclusionResume = {
-    etudiant: Etudiant;
-    a_redige: boolean;
-};
-
-type StatutPublication = 'brouillon' | 'soumis' | 'approuve' | 'rejete';
-type StatutProjet = 'en_cours' | 'remis' | 'en_retard' | 'remis_en_retard';
-
-type ProjetResume = {
-    id: number;
-    titre_projet: string | null;
-    completion: number;
-    statut: StatutProjet;
-    statut_publication: StatutPublication | null;
-} | null;
-
-type ProjetCardData = {
-    typeProjet: {
-        id: number;
-        nom: string;
-        description: string | null;
-        type: 'standard' | 'musee';
-        accessible: boolean;
-    };
-    projet: ProjetResume;
-    statut: StatutProjet;
-    conclusions: ConclusionResume[];
-};
+import type { ProjetCardData, StatutPublication } from '@/types/projets';
 
 type Props = {
     card: ProjetCardData;
@@ -174,9 +140,7 @@ function statutProjetClass(statut: StatutProjet): string {
                         class="h-4 w-4 shrink-0 text-emerald-500"
                     />
                     <Clock
-                        v-else-if="
-                            card.projet.statut_publication === 'soumis'
-                        "
+                        v-else-if="card.projet.statut_publication === 'soumis'"
                         class="h-4 w-4 shrink-0 text-amber-500"
                     />
                     <XCircle

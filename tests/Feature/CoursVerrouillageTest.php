@@ -78,7 +78,7 @@ test('un etudiant ne peut pas acces a la route de verrouillage', function () {
         ->assertRedirect(); // Redirigé car pas dans le groupe enseignant
 });
 
-// ─── CoursController::index() — masquage étudiant ────────────────────────────
+// ─── Page Mes cours — masquage étudiant ──────────────────────────────────────
 
 test("un cours verrouille n'apparait pas dans la liste de l'etudiant", function () {
     ['cours' => $cours, 'etudiant' => $etudiant] = scenarioVerrouillage();
@@ -87,7 +87,7 @@ test("un cours verrouille n'apparait pas dans la liste de l'etudiant", function 
     $cours->update(['is_verrouille' => true]);
 
     $response = $this->actingAs($etudiant)
-        ->get('/cours')
+        ->get('/etudiant/cours')
         ->assertOk();
 
     $coursRetournes = collect($response->inertiaProps('cours'));
@@ -100,7 +100,7 @@ test("un cours deverrouille apparait dans la liste de l'etudiant", function () {
     $cours->update(['is_verrouille' => false]);
 
     $response = $this->actingAs($etudiant)
-        ->get('/cours')
+        ->get('/etudiant/cours')
         ->assertOk();
 
     $coursRetournes = collect($response->inertiaProps('cours'));

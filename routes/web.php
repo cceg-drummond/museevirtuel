@@ -24,8 +24,15 @@ use App\Http\Controllers\Enseignant\MediasEnseignantController;
 use App\Http\Controllers\Enseignant\ProjetsEnseignantController;
 use App\Http\Controllers\Enseignant\QuestionsEnseignantController;
 use App\Http\Controllers\Enseignant\ThematiqueController;
+use App\Http\Controllers\Etudiant\CoursEtudiantController;
+use App\Http\Controllers\Etudiant\EchangesEtudiantController;
+use App\Http\Controllers\Etudiant\EcheancierEtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
+use App\Http\Controllers\Etudiant\GroupesEtudiantController;
+use App\Http\Controllers\Etudiant\ProjetsEtudiantController;
+use App\Http\Controllers\Etudiant\ReferencesEtudiantController;
+use App\Http\Controllers\Etudiant\VisiosEtudiantController;
 use App\Http\Controllers\Etudiant\ZoteroCredentialController;
 use App\Http\Controllers\Etudiant\ZoteroSyncController;
 use App\Http\Controllers\Groupe\GroupeController;
@@ -509,7 +516,28 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
     Route::get('/etudiant', [EtudiantController::class, 'index'])
         ->name('etudiant.index');
 
+    Route::get('/etudiant/cours', CoursEtudiantController::class)
+        ->name('etudiant.cours.index');
+
+    Route::get('/etudiant/echeancier', [EcheancierEtudiantController::class, 'index'])
+        ->name('etudiant.echeancier.index');
+
+    Route::get('/etudiant/projets', [ProjetsEtudiantController::class, 'index'])
+        ->name('etudiant.projets.index');
+
+    Route::get('/etudiant/groupes', GroupesEtudiantController::class)
+        ->name('etudiant.groupes.index');
+
+    Route::get('/etudiant/echanges', EchangesEtudiantController::class)
+        ->name('etudiant.echanges.index');
+
+    Route::get('/etudiant/visios', VisiosEtudiantController::class)
+        ->name('etudiant.visios.index');
+
     // Références personnelles de l'étudiant
+    Route::get('/etudiant/references', ReferencesEtudiantController::class)
+        ->name('etudiant.references.index');
+
     Route::post('/etudiant/references', [EtudiantReferenceController::class, 'store'])
         ->name('etudiant.references.store');
 
@@ -528,6 +556,12 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
 
     // Routes sur un cours spécifique — bloquées si le cours est verrouillé
     Route::middleware('cours.accessible')->group(function () {
+        Route::get('/etudiant/echeancier/{cours}', [EcheancierEtudiantController::class, 'show'])
+            ->name('etudiant.echeancier.show');
+
+        Route::get('/etudiant/projets/{cours}', [ProjetsEtudiantController::class, 'show'])
+            ->name('etudiant.projets.show');
+
         // Notes collaboratives du groupe
         Route::post('/cours/{cours}/classes/{classe}/groupes/{groupe}/notes', [GroupeNoteController::class, 'store'])
             ->name('groupes.notes.store');

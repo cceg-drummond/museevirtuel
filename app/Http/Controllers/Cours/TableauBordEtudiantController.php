@@ -8,13 +8,12 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Tableau de bord de l'étudiant : ses cours, projets et visioconférences.
+ * Tableau de bord de l'étudiant.
  */
 class TableauBordEtudiantController extends Controller
 {
     /**
-     * Affiche les cours de l'étudiant authentifié, ses projets, ses prochaines visios,
-     * ses références personnelles et sa config Zotero.
+     * Affiche la prochaine étape, la liste à faire, les projets et les prochaines visios de l'étudiant authentifié.
      */
     public function __invoke(TableauBordEtudiantProps $tableauBordEtudiantProps): Response
     {

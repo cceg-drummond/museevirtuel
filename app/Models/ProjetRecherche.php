@@ -66,14 +66,21 @@ class ProjetRecherche extends Model
     }
 
     /**
+     * Retourne la date limite effective : celle du type de projet s'il est chargé, sinon celle du projet.
+     */
+    public function dateRemiseEffective(): ?CarbonInterface
+    {
+        $typeProjet = $this->relationLoaded('typeProjet') ? $this->typeProjet : null;
+
+        return $typeProjet?->date_remise ?? $this->date_remise;
+    }
+
+    /**
      * Retourne le statut actuel selon la date limite effective et la remise.
      */
     public function statutActuel(?CarbonInterface $maintenant = null): StatutProjetRecherche
     {
-        $typeProjet = $this->relationLoaded('typeProjet') ? $this->typeProjet : null;
-        $dateRemise = $typeProjet?->date_remise ?? $this->date_remise;
-
-        return StatutProjetRecherche::fromDates($dateRemise, $this->remis_le, $maintenant);
+        return StatutProjetRecherche::fromDates($this->dateRemiseEffective(), $this->remis_le, $maintenant);
     }
 
     /**

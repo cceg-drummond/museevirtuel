@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class VisioConference extends Model
@@ -88,5 +90,18 @@ class VisioConference extends Model
     public function isEnded(): bool
     {
         return $this->ended_at !== null;
+    }
+
+    /**
+     * Garde les visios des cours donnés ouvertes à tout le cours ou ciblées sur un groupe de l'étudiant.
+     *
+     * @param  Collection<int, int>  $coursIds
+     */
+    public function scopeVisiblesPourEtudiant(Builder $query, User $user, Collection $coursIds): void
+    {
+        $groupeIds = $user->groupesMembre()->pluck('groupes.id');
+
+        $query->whereIn('cours_id', $coursIds)
+            ->where(fn (Builder $q) => $q->whereNull('groupe_id')->orWhereIn('groupe_id', $groupeIds));
     }
 }

@@ -164,11 +164,41 @@
     },
     "cours": {
         "index": {
-            "page_title": "Mon cours",
+            "page_title": "Accueil",
             "heading_title": "Mon cours",
             "heading_description": "Vos cours inscrits pour cette session",
             "no_courses": "Aucun cours accessible pour l'instant.",
-            "my_sections": "Accéder au cours"
+            "my_sections": "Accéder au cours",
+            "greeting": "Bonjour, {prenom}",
+            "subtitle": "{date} · voici ce qui vous attend cette semaine.",
+            "next_step": {
+                "label": "Prochaine étape",
+                "submit": "Remettre « {projet} »",
+                "week": "Semaine {n} de l'échéancier",
+                "project": "Projet « {projet} »",
+                "due": "à remettre le {date}",
+                "late_since": "en retard depuis le {date}",
+                "continue": "Continuer mon projet",
+                "write_to": "Écrire à {nom}",
+                "up_to_date": "Vous êtes à jour",
+                "up_to_date_detail": "Aucun projet à remettre pour l'instant."
+            },
+            "todo": {
+                "title": "À faire",
+                "subtitle": "Vos retards, votes de remise, tâches de groupe et étapes d'échéancier",
+                "empty": "Rien à faire pour l'instant.",
+                "late": "En retard",
+                "late_title": "Remettre « {projet} »",
+                "late_detail": "en retard depuis le {date}",
+                "vote": "Vote",
+                "vote_title": "Voter pour la remise de « {projet} »",
+                "vote_detail": "votes pour : {pour} sur {membres}",
+                "task": "Tâche",
+                "task_detail": "projet « {projet} »",
+                "step": "Échéancier",
+                "step_detail": "semaine {n}",
+                "check_step": "Marquer « {etape} » comme faite"
+            }
         },
         "show": {
             "classes_title": "Classes",
@@ -559,17 +589,21 @@
         "my_classes": "Mes classes",
         "my_class": "Ma classe",
         "home": "Accueil",
-        "group": "Groupe",
         "section": "Section",
         "project_types": "Types de projet",
-        "projects": "Projets",
-        "discussion_temoin": "Échanges Personnes ainées",
         "brand": "Musée virtuel",
         "brand_tagline": "Votre histoire, notre histoire",
         "dashboard": "Tableau de bord",
         "group_general": "Général",
         "group_teaching": "Enseignement",
         "group_diffusion": "Diffusion",
+        "group_my_studies": "Mes études",
+        "group_my_team": "Mon équipe",
+        "my_groups": "Mes groupes",
+        "my_courses": "Mes cours",
+        "my_projects": "Mes projets",
+        "my_references": "Mes références",
+        "my_schedule": "Mon échéancier",
         "museum": "Musée virtuel",
         "help": "Aide",
         "courses": "Cours",
@@ -1329,6 +1363,59 @@
         "source_url": "Lien URL",
         "source_upload": "Télécharger un fichier",
         "delete_confirm": "Supprimer ce média ?"
+    },
+    "etudiant": {
+        "cours": {
+            "title": "Mes cours",
+            "subtitle": "Vos cours de la session, avec votre groupe, vos projets et votre échéancier.",
+            "no_group": "Pas encore de groupe",
+            "schedule": "Échéancier",
+            "steps_done": "{faites} étapes sur {total}",
+            "open": "Ouvrir le cours",
+            "projects": "Projets",
+            "exchanges": "Échanges"
+        },
+        "references": {
+            "title": "Mes références",
+            "subtitle": "Vos sources bibliographiques, ajoutées manuellement ou synchronisées avec Zotero."
+        },
+        "echeancier": {
+            "title": "Mon échéancier",
+            "subtitle": "Choisissez un cours pour consulter ses étapes et cocher celles que vous avez terminées.",
+            "show_subtitle": "Les étapes du cours, semaine par semaine. Cochez celles que vous avez terminées.",
+            "no_step": "Aucune étape dans l'échéancier de ce cours.",
+            "steps": "{n} / {total} étapes cochées",
+            "open": "Consulter l'échéancier"
+        },
+        "projets": {
+            "title": "Mes projets",
+            "subtitle": "Choisissez un cours pour consulter les projets de votre groupe.",
+            "show_subtitle": "Projets du cours",
+            "count": "Projets disponibles : {n}",
+            "none": "Aucun projet disponible pour l'instant.",
+            "no_group": "Vous n'avez pas encore de groupe dans ce cours. Les projets s'afficheront quand vous en aurez rejoint un.",
+            "open": "Consulter les projets",
+            "public_notice": "Vous n'avez pas encore de groupe dans ce cours. Voici les projets publiés pour tous : rejoignez un groupe pour les commencer.",
+            "join_to_start": "Rejoignez un groupe pour commencer ce projet."
+        },
+        "groupes": {
+            "title": "Mes groupes",
+            "subtitle": "Votre groupe dans chacun de vos cours, avec ses membres, votre aîné et vos tâches.",
+            "no_group": "Pas encore de groupe",
+            "elder": "Aîné : {nom}",
+            "no_elder": "Pas encore d'aîné jumelé",
+            "tasks": "Mes tâches à faire : {n}",
+            "open": "Consulter mon groupe",
+            "create": "Créer un groupe"
+        },
+        "echanges": {
+            "title": "Échanges",
+            "subtitle": "Les conversations de vos groupes avec leur aîné."
+        },
+        "visios": {
+            "title": "Visioconférences",
+            "subtitle": "Les visioconférences de vos cours et de vos groupes, à venir et passées."
+        }
     },
     "breadcrumbs": {
         "home": "Accueil",

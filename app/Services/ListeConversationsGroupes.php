@@ -5,21 +5,48 @@ namespace App\Services;
 use App\Models\Groupe;
 use App\Models\GroupeEchange;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Liste les conversations groupe-aîné des cours d'un enseignant.
+ * Liste les conversations groupe-aîné visibles par un enseignant ou un étudiant.
  */
-readonly class ListeEchangesEnseignant
+readonly class ListeConversationsGroupes
 {
     /**
-     * Retourne les groupes jumelés à un aîné ou ayant des messages.
+     * Retourne les conversations des groupes des cours de l'enseignant, jumelés à un aîné ou ayant des messages.
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public function obtenirConversations(User $user): Collection
+    public function pourEnseignant(User $user): Collection
     {
-        $groupes = Groupe::whereHas('classe.cours', fn ($q) => $q->where('enseignant_id', $user->id))
+        return $this->conversations(
+            Groupe::whereHas('classe.cours', fn ($q) => $q->where('enseignant_id', $user->id))
+        );
+    }
+
+    /**
+     * Retourne les conversations des groupes de l'étudiant dans ses cours non verrouillés.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function pourEtudiant(User $user): Collection
+    {
+        return $this->conversations(
+            Groupe::whereHas('membres', fn ($q) => $q->where('users.id', $user->id))
+                ->whereHas('classe.cours', fn ($q) => $q->where('is_verrouille', false))
+        );
+    }
+
+    /**
+     * Construit les conversations des groupes donnés, la plus récemment active d'abord.
+     *
+     * @param  Builder<Groupe>  $groupes
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function conversations(Builder $groupes): Collection
+    {
+        $groupes = $groupes
             ->where(fn ($q) => $q->whereNotNull('personne_agee_id')->orWhereHas('echanges'))
             ->with([
                 'classe:id,cours_id,numero,nom',

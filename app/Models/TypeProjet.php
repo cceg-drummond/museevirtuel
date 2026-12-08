@@ -92,8 +92,12 @@ class TypeProjet extends Model
      */
     public function isAccessiblePour(Classe $classe): bool
     {
-        return $this->accessible
-            || $this->classes()->where('classes.id', $classe->id)->exists();
+        // Les listes préchargent les classes : on évite alors une requête par type de projet
+        $estOuvertALaClasse = $this->relationLoaded('classes')
+            ? $this->classes->contains('id', $classe->id)
+            : $this->classes()->where('classes.id', $classe->id)->exists();
+
+        return $this->accessible || $estOuvertALaClasse;
     }
 
     /**

@@ -22,10 +22,33 @@ class CoursPolicy
      */
     public function viewDocuments(User $user, Cours $cours): bool
     {
-        return $this->view($user, $cours)
-            || ($user->isEtudiant() && $cours->classes()
-                ->whereHas('etudiants', fn ($query) => $query->where('users.id', $user->id))
-                ->exists());
+        return $this->view($user, $cours) || $this->estEtudiantInscrit($user, $cours);
+    }
+
+    /**
+     * Détermine si l'étudiant peut consulter son échéancier du cours.
+     */
+    public function consulterEcheancier(User $user, Cours $cours): bool
+    {
+        return $this->estEtudiantInscrit($user, $cours);
+    }
+
+    /**
+     * Détermine si l'étudiant peut consulter ses projets du cours.
+     */
+    public function consulterProjets(User $user, Cours $cours): bool
+    {
+        return $this->estEtudiantInscrit($user, $cours);
+    }
+
+    /**
+     * Indique si l'utilisateur est un étudiant inscrit à une classe du cours.
+     */
+    private function estEtudiantInscrit(User $user, Cours $cours): bool
+    {
+        return $user->isEtudiant() && $cours->classes()
+            ->whereHas('etudiants', fn ($query) => $query->where('users.id', $user->id))
+            ->exists();
     }
 
     /**

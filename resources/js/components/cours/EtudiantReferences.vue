@@ -20,27 +20,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import referencesRoutes from '@/routes/etudiant/references';
 import credentialRoutes from '@/routes/etudiant/zotero/credential';
-
-type Reference = {
-    id: number;
-    titre: string;
-    auteurs: { prenom: string; nom: string }[] | null;
-    annee: number | null;
-    type_source: string | null;
-    url: string | null;
-    doi: string | null;
-    publication: string | null;
-    ordre: number;
-    est_depuis_zotero: boolean;
-};
-
-type ZoteroConfig = {
-    configure: boolean;
-    synchronise_le: string | null;
-};
+import type { ReferenceEtudiant, ZoteroConfig } from '@/types/etudiant';
 
 defineProps<{
-    references: Reference[];
+    references: ReferenceEtudiant[];
     zoteroConfig: ZoteroConfig;
 }>();
 
@@ -67,7 +50,7 @@ const deleteForm = useForm({});
 /**
  * Supprime une référence après confirmation.
  */
-function supprimerReference(reference: Reference) {
+function supprimerReference(reference: ReferenceEtudiant) {
     if (!confirm(`Supprimer « ${reference.titre.slice(0, 60)} » ?`)) {
         return;
     }
@@ -141,7 +124,7 @@ function toggleApercu(id: number): void {
 /**
  * Formate les auteurs d'une référence en une chaîne lisible.
  */
-function formatAuteurs(auteurs: Reference['auteurs']): string {
+function formatAuteurs(auteurs: ReferenceEtudiant['auteurs']): string {
     if (!auteurs || auteurs.length === 0) {
         return '';
     }
@@ -160,7 +143,7 @@ function formatAuteurs(auteurs: Reference['auteurs']): string {
 /**
  * Formate un tableau d'auteurs au format APA : « Nom, P. » ou « Nom, P., & Nom2, Q. ».
  */
-function formatAuteursApa(auteurs: Reference['auteurs']): string {
+function formatAuteursApa(auteurs: ReferenceEtudiant['auteurs']): string {
     if (!auteurs || auteurs.length === 0) {
         return '';
     }
@@ -185,7 +168,7 @@ function formatAuteursApa(auteurs: Reference['auteurs']): string {
  *
  * Certains champs (volume, numéro, pages) ne sont pas stockés — l'aperçu peut être partiel.
  */
-function apercuApa(ref: Reference): string {
+function apercuApa(ref: ReferenceEtudiant): string {
     const auteursStr = formatAuteursApa(ref.auteurs);
     const annee = ref.annee ? String(ref.annee) : 's.d.';
 
@@ -240,7 +223,7 @@ function apercuApa(ref: Reference): string {
 /**
  * Copie l'aperçu APA dans le presse-papiers (balises HTML retirées pour texte brut).
  */
-async function copierApa(ref: Reference): Promise<void> {
+async function copierApa(ref: ReferenceEtudiant): Promise<void> {
     const texte = apercuApa(ref).replace(/<[^>]+>/g, '');
 
     try {
@@ -422,24 +405,26 @@ function formatSyncDate(iso: string | null): string {
                     />
                     <InputError :message="addForm.errors.url" />
                 </div>
+            </div>
+            <div class="item-center flex justify-end gap-2">
                 <Button
                     size="sm"
-                    variant="ghost"
-                    class="h-7 w-7 shrink-0 p-0"
+                    class="rounded-2 cursor-pointer rounded bg-green-500 text-zinc-50 hover:bg-green-300"
                     :disabled="addForm.processing || !addForm.titre.trim()"
                     @click="submitAdd"
                 >
-                    <Check class="h-3.5 w-3.5 text-green-600" />
+                    Ajouter
+                    <Plus class="h-3.5 w-3.5" />
                 </Button>
                 <Button
                     size="sm"
-                    variant="ghost"
-                    class="h-7 w-7 shrink-0 p-0"
+                    class="rounded-2 rounded bg-gray-300 text-neutral-500 cursor-pointer"
                     @click="
                         showAddForm = false;
                         addForm.reset();
                     "
                 >
+                    Annuler
                     <X class="h-3.5 w-3.5" />
                 </Button>
             </div>
@@ -453,7 +438,7 @@ function formatSyncDate(iso: string | null): string {
                 variant="outline"
                 @click="showAddForm = true"
             >
-                <Plus class="mr-1.5 h-3.5 w-3.5" />
+                <Plus class="h-3.5 w-3.5" />
                 Ajouter
             </Button>
 

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
@@ -187,6 +188,25 @@ class User extends Authenticatable
     public function groupesMembre(): BelongsToMany
     {
         return $this->belongsToMany(Groupe::class, 'groupe_etudiant');
+    }
+
+    /**
+     * Retourne le groupe de l'étudiant dans chacun des cours donnés, indexé par id de cours.
+     *
+     * @param  Collection<int, int>  $coursIds
+     * @param  array<int|string, mixed>  $relations
+     * @return Collection<int, Groupe>
+     */
+    public function groupeParCours(Collection $coursIds, array $relations = []): Collection
+    {
+        // Un étudiant n'a normalement qu'un groupe par cours ; on garde le plus ancien s'il en a plusieurs
+        return $this->groupesMembre()
+            ->whereHas('classe', fn (Builder $q) => $q->whereIn('cours_id', $coursIds))
+            ->with(['classe:id,cours_id', ...$relations])
+            ->orderBy('groupes.id')
+            ->get()
+            ->unique(fn (Groupe $groupe) => $groupe->classe->cours_id)
+            ->keyBy(fn (Groupe $groupe) => $groupe->classe->cours_id);
     }
 
     // Thématique choisie lors de l'inscription (personne âgée)

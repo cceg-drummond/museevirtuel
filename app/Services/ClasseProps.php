@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Classe;
 use App\Models\Cours;
-use App\Models\EcheancierEtudiantProgress;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -13,6 +12,13 @@ use Illuminate\Support\Collection;
  */
 class ClasseProps
 {
+    /**
+     * Crée le service.
+     */
+    public function __construct(
+        private readonly EcheancierEtudiant $echeancierEtudiant,
+    ) {}
+
     /**
      * Retourne les props de la page Classes/Show.
      *
@@ -79,19 +85,7 @@ class ClasseProps
      */
     private function echeancierEtapes(Cours $cours, User $user): Collection
     {
-        $etapes = $cours->echeancierEtapes()->get();
-        $progressions = EcheancierEtudiantProgress::whereIn('echeancier_etape_id', $etapes->pluck('id'))
-            ->where('user_id', $user->id)
-            ->pluck('is_done', 'echeancier_etape_id');
-
-        return $etapes->map(fn ($etape) => [
-            'id' => $etape->id,
-            'semaine' => $etape->semaine,
-            'etape' => $etape->etape,
-            'is_done' => $etape->is_done,
-            'ordre' => $etape->ordre,
-            'etudiant_done' => (bool) ($progressions[$etape->id] ?? false),
-        ]);
+        return $this->echeancierEtudiant->etapesParCours($user, collect([$cours->id]))->get($cours->id, collect());
     }
 
     /**

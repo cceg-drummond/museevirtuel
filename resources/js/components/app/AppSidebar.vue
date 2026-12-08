@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
-    BookOpen,
+    BookMarked,
     CalendarDays,
     CircleHelp,
     Copy,
@@ -33,6 +33,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { index as coursEtudiantIndex } from '@/routes/cours';
 import { index as enseignantIndex } from '@/routes/enseignant';
 import { index as classesIndex } from '@/routes/enseignant/classes';
 import { index as coursIndex } from '@/routes/enseignant/cours';
@@ -46,59 +47,21 @@ import { index as questionsIndex } from '@/routes/enseignant/questions';
 import { index as temoinsIndex } from '@/routes/enseignant/temoins';
 import { index as thematiquesIndex } from '@/routes/enseignant/thematiques';
 import { index as visiosIndex } from '@/routes/enseignant/visios';
+import { index as coursEtudiantMesCours } from '@/routes/etudiant/cours';
+import { index as echangesEtudiantIndex } from '@/routes/etudiant/echanges';
+import { index as echeancierEtudiantIndex } from '@/routes/etudiant/echeancier';
+import { index as groupesEtudiantIndex } from '@/routes/etudiant/groupes';
+import { index as projetsEtudiantIndex } from '@/routes/etudiant/projets';
+import { index as referencesEtudiantIndex } from '@/routes/etudiant/references';
+import { index as visiosEtudiantIndex } from '@/routes/etudiant/visios';
 import { index as guide } from '@/routes/guide';
 import { accueil as museeAccueil } from '@/routes/musee/public';
 import { edit as editProfile } from '@/routes/profile';
-import type { CoursSidebar, GroupeSidebar, NavData, NavItem } from '@/types';
+import type { NavItem } from '@/types';
 
 const { t } = useI18n();
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-const navData = computed(() => page.props.navData as NavData | null);
-
-/**
- * Construit les items de navigation hiérarchiques pour un étudiant
- * à partir des données navData partagées par le middleware.
- */
-function buildEtudiantItems(): NavItem[] {
-    const cours = navData.value?.cours ?? [];
-
-    // L'étudiant n'est que dans une seule classe par cours :
-    // - le cours mène directement à sa classe (href sur la classe)
-    // - le groupe est un lien direct vers la page du groupe
-    return cours.map((c: CoursSidebar) => ({
-        title: `${c.code}–${c.groupe}`,
-        href: c.classes[0]
-            ? `/cours/${c.id}/classes/${c.classes[0].id}`
-            : undefined,
-        icon: BookOpen,
-        children: c.classes.flatMap((cl) =>
-            cl.groupes.map((g: GroupeSidebar) => ({
-                title: `${t('sidebar.group')} ${g.numero}`,
-                href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}`,
-                children: [
-                    {
-                        title: t('sidebar.projects'),
-                        href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}/projets`,
-                        children: g.projets.map((p) => ({
-                            title: p.titre,
-                            href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}/projets/${p.type_projet_id}/edit`,
-                        })),
-                    },
-                    ...(g.hasTemoin
-                        ? [
-                              {
-                                  title: t('sidebar.discussion_temoin'),
-                                  href: `/cours/${c.id}/classes/${cl.id}/groupes/${g.id}/echanges`,
-                              },
-                          ]
-                        : []),
-                ],
-            })),
-        ),
-    }));
-}
-
 type GroupeNav = { label?: string; items: NavItem[] };
 
 /**
@@ -226,6 +189,79 @@ function buildGroupesEnseignant(estAdmin: boolean): GroupeNav[] {
     ];
 }
 
+/**
+ * Construit les groupes de la barre latérale étudiant (maquette A, issue #36).
+ */
+function buildGroupesEtudiant(): GroupeNav[] {
+    return [
+        {
+            label: t('sidebar.group_general'),
+            items: [
+                {
+                    title: t('sidebar.home'),
+                    href: coursEtudiantIndex.url(),
+                    icon: Home,
+                },
+                {
+                    title: t('sidebar.my_schedule'),
+                    href: echeancierEtudiantIndex.url(),
+                    icon: CalendarDays,
+                },
+            ],
+        },
+        {
+            label: t('sidebar.group_my_studies'),
+            items: [
+                {
+                    title: t('sidebar.my_courses'),
+                    href: coursEtudiantMesCours.url(),
+                    icon: Library,
+                },
+                {
+                    title: t('sidebar.my_projects'),
+                    href: projetsEtudiantIndex.url(),
+                    icon: FolderKanban,
+                },
+                {
+                    title: t('sidebar.my_references'),
+                    href: referencesEtudiantIndex.url(),
+                    icon: BookMarked,
+                },
+            ],
+        },
+        {
+            label: t('sidebar.group_my_team'),
+            items: [
+                {
+                    title: t('sidebar.my_groups'),
+                    href: groupesEtudiantIndex.url(),
+                    icon: Users,
+                },
+                {
+                    title: t('sidebar.exchanges'),
+                    href: echangesEtudiantIndex.url(),
+                    icon: MessagesSquare,
+                },
+                {
+                    title: t('sidebar.visios'),
+                    href: visiosEtudiantIndex.url(),
+                    icon: Video,
+                },
+            ],
+        },
+        {
+            label: t('sidebar.group_diffusion'),
+            items: [
+                {
+                    title: t('sidebar.museum'),
+                    href: museeAccueil.url(),
+                    icon: Landmark,
+                },
+            ],
+        },
+    ];
+}
+
 const groupesNav = computed((): GroupeNav[] => {
     const role = user.value?.role;
 
@@ -234,23 +270,11 @@ const groupesNav = computed((): GroupeNav[] => {
     }
 
     if (role === 'etudiant') {
-        return [
-            {
-                items: [
-                    {
-                        title: t('sidebar.home'),
-                        href: '/cours',
-                        icon: Home,
-                    },
-                    ...buildEtudiantItems(),
-                ],
-            },
-        ];
+        return buildGroupesEtudiant();
     }
 
     return [];
 });
-
 </script>
 
 <template>

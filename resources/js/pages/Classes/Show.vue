@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BookMarked,
     CalendarDays,
-    CheckCircle2,
     ChevronDown,
-    Circle,
     Download,
     ExternalLink,
     Eye,
@@ -25,6 +23,7 @@ import {
     apercu as apercuDocument,
     download as downloadDocument,
 } from '@/actions/App/Http/Controllers/Cours/CoursDocumentController';
+import ListeEtapesEcheancier from '@/components/etudiant/ListeEtapesEcheancier.vue';
 import ConfirmationModal from '@/components/shared/ConfirmationModal.vue';
 import Heading from '@/components/shared/Heading.vue';
 import InputError from '@/components/shared/InputError.vue';
@@ -50,6 +49,7 @@ import {
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import type { EtapeEcheancierEtudiant } from '@/types/etudiant';
 
 type Membre = {
     id: number;
@@ -115,15 +115,6 @@ type TypeProjet = {
     is_sommatif: boolean;
 };
 
-type EcheancierEtape = {
-    id: number;
-    semaine: number;
-    etape: string;
-    is_done: boolean;
-    ordre: number;
-    etudiant_done: boolean;
-};
-
 type Document = {
     id: number;
     nom_original: string;
@@ -151,7 +142,7 @@ type Props = {
     utilisateurConnecteId: number;
     estEnseignant: boolean;
     typesProjets: TypeProjet[];
-    echeancierEtapes: EcheancierEtape[];
+    echeancierEtapes: EtapeEcheancierEtudiant[];
     documents: Document[];
     objectifs: Objectif[];
     references: Reference[];
@@ -194,33 +185,6 @@ const ouvert = ref({
 const aPonderation = computed(() =>
     props.typesProjets.some((tp) => tp.ponderation !== null && tp.is_sommatif),
 );
-
-// ─── Échéancier (étudiants seulement) ─────────────────────────────────────────
-const echeancierParSemaine = computed(() => {
-    const map = new Map<number, EcheancierEtape[]>();
-
-    for (const etape of props.echeancierEtapes) {
-        if (!map.has(etape.semaine)) {
-            map.set(etape.semaine, []);
-        }
-
-        map.get(etape.semaine)!.push(etape);
-    }
-
-    return map;
-});
-
-const semaines = computed(() =>
-    [...echeancierParSemaine.value.keys()].sort((a, b) => a - b),
-);
-
-function toggleEtape(etape: EcheancierEtape) {
-    router.patch(
-        `/cours/${props.cours.id}/echeancier/${etape.id}/toggle-etudiant`,
-        {},
-        { preserveScroll: true },
-    );
-}
 
 // ─── Gestion étudiants de la section ──────────────────────────────────────────
 const showAddEtudiantDialog = ref(false);
@@ -986,58 +950,10 @@ function executeDeleteGroupe() {
                     </button>
                 </CardHeader>
                 <CardContent v-show="ouvert.echeancier">
-                    <div
-                        v-if="echeancierEtapes.length === 0"
-                        class="py-4 text-center text-sm text-muted-foreground"
-                    >
-                        {{ $t('cours.classes.schedule_empty') }}
-                    </div>
-                    <div v-else class="flex flex-col gap-4">
-                        <div v-for="semaine in semaines" :key="semaine">
-                            <p
-                                class="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-                            >
-                                {{
-                                    $t('cours.classes.schedule_week', {
-                                        n: semaine,
-                                    })
-                                }}
-                            </p>
-                            <ul class="flex flex-col gap-1">
-                                <li
-                                    v-for="etape in echeancierParSemaine.get(
-                                        semaine,
-                                    )"
-                                    :key="etape.id"
-                                    class="flex items-start gap-2"
-                                >
-                                    <button
-                                        class="mt-0.5 shrink-0 text-muted-foreground transition-colors hover:text-primary"
-                                        :class="{
-                                            'text-primary': etape.etudiant_done,
-                                        }"
-                                        @click="toggleEtape(etape)"
-                                    >
-                                        <CheckCircle2
-                                            v-if="etape.etudiant_done"
-                                            class="h-4 w-4"
-                                        />
-                                        <Circle v-else class="h-4 w-4" />
-                                    </button>
-                                    <span
-                                        class="text-sm"
-                                        :class="{
-                                            'text-muted-foreground line-through':
-                                                etape.is_done,
-                                            'font-medium': etape.etudiant_done,
-                                        }"
-                                    >
-                                        {{ etape.etape }}
-                                    </span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
+                    <ListeEtapesEcheancier
+                        :cours-id="cours.id"
+                        :etapes="echeancierEtapes"
+                    />
                 </CardContent>
             </Card>
 

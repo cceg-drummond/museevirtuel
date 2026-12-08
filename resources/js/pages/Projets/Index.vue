@@ -8,41 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-
-type TypeProjetResume = {
-    id: number;
-    nom: string;
-    description: string | null;
-    type: 'standard' | 'musee';
-    accessible: boolean;
-};
-
-type StatutProjet = 'en_cours' | 'remis' | 'en_retard' | 'remis_en_retard';
-
-type ProjetCardData = {
-    typeProjet: TypeProjetResume;
-    projet: {
-        id: number;
-        titre_projet: string | null;
-        completion: number;
-        statut: StatutProjet;
-        statut_publication:
-            | 'brouillon'
-            | 'soumis'
-            | 'approuve'
-            | 'rejete'
-            | null;
-    } | null;
-    statut: StatutProjet;
-    conclusions: {
-        etudiant: {
-            id: number;
-            prenom: string;
-            nom: string;
-        };
-        a_redige: boolean;
-    }[];
-};
+import type { ProjetCardData } from '@/types/projets';
 
 type Groupe = {
     id: number;

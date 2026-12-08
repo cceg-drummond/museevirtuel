@@ -165,11 +165,41 @@
     },
     "cours": {
         "index": {
-            "page_title": "My course",
+            "page_title": "Home",
             "heading_title": "My course",
             "heading_description": "Your enrolled courses for this session",
             "no_courses": "No courses are currently accessible.",
-            "my_sections": "Access course"
+            "my_sections": "Access course",
+            "greeting": "Hello, {prenom}",
+            "subtitle": "{date} · here is what is coming up this week.",
+            "next_step": {
+                "label": "Next step",
+                "submit": "Submit “{projet}”",
+                "week": "Week {n} of the schedule",
+                "project": "Project “{projet}”",
+                "due": "due {date}",
+                "late_since": "overdue since {date}",
+                "continue": "Continue my project",
+                "write_to": "Write to {nom}",
+                "up_to_date": "You are up to date",
+                "up_to_date_detail": "No project to submit for now."
+            },
+            "todo": {
+                "title": "To do",
+                "subtitle": "Your late projects, submission votes, group tasks and schedule steps",
+                "empty": "Nothing to do for now.",
+                "late": "Late",
+                "late_title": "Submit “{projet}”",
+                "late_detail": "overdue since {date}",
+                "vote": "Vote",
+                "vote_title": "Vote to submit “{projet}”",
+                "vote_detail": "yes votes: {pour} of {membres}",
+                "task": "Task",
+                "task_detail": "project “{projet}”",
+                "step": "Schedule",
+                "step_detail": "week {n}",
+                "check_step": "Mark “{etape}” as done"
+            }
         },
         "show": {
             "classes_title": "Classes",
@@ -560,17 +590,21 @@
         "my_classes": "My classes",
         "my_class": "My class",
         "home": "Home",
-        "group": "Group",
         "section": "Section",
         "project_types": "Project types",
-        "projects": "Projects",
-        "discussion_temoin": "Elders chat",
         "brand": "Virtual museum",
         "brand_tagline": "Your story, our story",
         "dashboard": "Dashboard",
         "group_general": "General",
         "group_teaching": "Teaching",
         "group_diffusion": "Publishing",
+        "group_my_studies": "My studies",
+        "group_my_team": "My team",
+        "my_groups": "My groups",
+        "my_courses": "My courses",
+        "my_projects": "My projects",
+        "my_references": "My references",
+        "my_schedule": "My schedule",
         "museum": "Virtual museum",
         "help": "Help",
         "courses": "Courses",
@@ -1330,6 +1364,59 @@
         "source_url": "URL link",
         "source_upload": "Upload a file",
         "delete_confirm": "Delete this media?"
+    },
+    "etudiant": {
+        "cours": {
+            "title": "My courses",
+            "subtitle": "Your courses this term, with your group, your projects and your schedule.",
+            "no_group": "No group yet",
+            "schedule": "Schedule",
+            "steps_done": "{faites} of {total} steps",
+            "open": "Open course",
+            "projects": "Projects",
+            "exchanges": "Exchanges"
+        },
+        "references": {
+            "title": "My references",
+            "subtitle": "Your bibliographic sources, added manually or synced with Zotero."
+        },
+        "echeancier": {
+            "title": "My schedule",
+            "subtitle": "Choose a course to see its steps and check the ones you have finished.",
+            "show_subtitle": "The course steps, week by week. Check the ones you have finished.",
+            "no_step": "No step in this course schedule.",
+            "steps": "{n} / {total} steps checked",
+            "open": "View schedule"
+        },
+        "projets": {
+            "title": "My projects",
+            "subtitle": "Choose a course to see your group's projects.",
+            "show_subtitle": "Course projects",
+            "count": "Available projects: {n}",
+            "none": "No project available for now.",
+            "no_group": "You are not in a group for this course yet. Projects will appear once you join one.",
+            "open": "View projects",
+            "public_notice": "You are not in a group for this course yet. Here are the projects published for everyone: join a group to start them.",
+            "join_to_start": "Join a group to start this project."
+        },
+        "groupes": {
+            "title": "My groups",
+            "subtitle": "Your group in each course, with its members, your elder and your tasks.",
+            "no_group": "No group yet",
+            "elder": "Elder: {nom}",
+            "no_elder": "No elder paired yet",
+            "tasks": "My tasks to do: {n}",
+            "open": "View my group",
+            "create": "Create a group"
+        },
+        "echanges": {
+            "title": "Exchanges",
+            "subtitle": "Your groups' conversations with their elder."
+        },
+        "visios": {
+            "title": "Video calls",
+            "subtitle": "The video calls of your courses and groups, upcoming and past."
+        }
     },
     "breadcrumbs": {
         "home": "Home",
