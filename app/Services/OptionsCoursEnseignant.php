@@ -43,6 +43,23 @@ readonly class OptionsCoursEnseignant
     }
 
     /**
+     * Retourne les cours de l'enseignant triés par nom, avec leurs classes et les étudiants de chaque classe qui n'ont pas encore de groupe.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function ObtenirCoursAvecEtudiantsDisponiblesParEnseignant(User $user): Collection
+    {
+        $cours = $this->requeteCours($user)
+            ->with([
+                'classes.etudiants' => fn ($q) => $q->orderBy('nom')->orderBy('prenom')->select('users.id', 'prenom', 'nom'),
+                'classes.groupes.membres:id',
+            ])
+            ->get(['id', 'nom_cours', 'code', 'groupe']);
+
+        return $cours->map(fn (Cours $cours) => $this->construireOptionAvecEtudiants($cours))->values();
+    }
+
+    /**
      * Prépare la requête des cours de l'enseignant avec leurs classes triées par numéro.
      */
     private function requeteCours(User $user): HasMany
@@ -78,6 +95,35 @@ readonly class OptionsCoursEnseignant
     {
         return array_merge($this->construireOption($cours), [
             'classes' => $cours->classes->map(fn (Classe $classe) => $this->construireClasseAvecGroupes($classe, $numeros))->values(),
+        ]);
+    }
+
+    /**
+     * Construit l'option d'un cours avec ses classes et leurs étudiants sans groupe.
+     *
+     * @return array<string, mixed>
+     */
+    private function construireOptionAvecEtudiants(Cours $cours): array
+    {
+        return array_merge($this->construireOption($cours), [
+            'classes' => $cours->classes->map(fn (Classe $classe) => $this->construireClasseAvecEtudiants($classe))->values(),
+        ]);
+    }
+
+    /**
+     * Construit une classe avec ses étudiants qui n'ont pas encore de groupe.
+     *
+     * @return array<string, mixed>
+     */
+    private function construireClasseAvecEtudiants(Classe $classe): array
+    {
+        $dejaGroupes = $classe->groupes->flatMap(fn (Groupe $groupe) => $groupe->membres->pluck('id'))->all();
+
+        return array_merge($classe->only('id', 'numero', 'nom'), [
+            'etudiants' => $classe->etudiants
+                ->reject(fn (User $etudiant) => in_array($etudiant->id, $dejaGroupes, true))
+                ->map(fn (User $etudiant) => $etudiant->only('id', 'prenom', 'nom'))
+                ->values(),
         ]);
     }
 

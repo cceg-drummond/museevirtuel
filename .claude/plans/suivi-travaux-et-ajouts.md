@@ -59,10 +59,14 @@ Route `enseignant.projets.index` inchangée.
 - Tests : `VisioConferenceTest` (cas URL), `VisiosEnseignantTest` (cas gestion).
 - À faire pour les mini-tâches 8 et 9 : même séparation des deux cas quand une clé étrangère est choisie dans le formulaire.
 
-**8. Groupes de projets**
-- `Enseignant/Groupes/Index.vue` : bouton « Ajouter » → petit dialogue cours → classe
-  → lien vers `GET /cours/{cours}/classes/{classe}/groupes/create` (page existante).
-- Prop : cours avec leurs classes (id, numero, nom).
+**8. Groupes de projets** ✅ (dialogue complet)
+- `components/classes/ChampsCompositionGroupe.vue` : champs Membres / Thématiques / Témoin extraits de `Groupes/Create.vue` (qui l'utilise).
+- `components/classes/DialogueCreationGroupe.vue` : selects Cours → Classe, puis la composition ; bouton « Nouveau groupe » sur `Enseignant/Groupes/Index.vue`.
+- Props de la page : `cours` (`OptionsCoursEnseignant::ObtenirCoursAvecEtudiantsDisponiblesParEnseignant`), `thematiques`, `temoins`.
+- Cas URL inchangé : `POST /cours/{cours}/classes/{classe}/groupes` + `StoreGroupeRequest` (règle témoin extraite dans `App\Rules\TemoinPartageUneThematique`).
+- Cas gestion : `POST /enseignant/groupes` (`enseignant.groupes.store`, `GroupeController::storeGestion`) + `StoreGroupeGestionRequest` :
+  `classe_id` d'un cours de l'enseignant, membres inscrits dans la classe et sans groupe, thématiques visibles, témoin actif et compatible.
+- Tests : `GroupesEnseignantTest`.
 
 **9. Suivi des travaux → « Nouveau projet »**
 - `Enseignant/Projets/Index.vue` : bouton « Nouveau projet » → dialogue de choix du cours

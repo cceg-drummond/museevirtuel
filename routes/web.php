@@ -215,6 +215,9 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
     Route::get('/enseignant/groupes', GroupesEnseignantController::class)
         ->name('enseignant.groupes.index');
 
+    Route::post('/enseignant/groupes', [GroupeController::class, 'storeGestion'])
+        ->name('enseignant.groupes.store');
+
     Route::get('/enseignant/projets', ProjetsEnseignantController::class)
         ->name('enseignant.projets.index');
 
