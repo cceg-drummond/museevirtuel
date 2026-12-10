@@ -26,21 +26,19 @@ Route `enseignant.projets.index` inchangée.
 
 ### Volet 2 — Boutons « Ajouter »
 
-**4. Thématiques**
-- Bouton « Ajouter » dans `pages/Enseignant/Thematiques/Index.vue` → `enseignant.thematiques.create` (Wayfinder).
-- Aucun changement backend.
+~~4. Thématiques~~ : rien à faire, le bouton « Nouvelle thématique » existe déjà dans `SectionThematiques.vue`.
 
-**5. Prop partagée : cours de l'enseignant**
-- Réutiliser `ListeCoursEnseignant::pour()` (ou une variante légère id/code/groupe/nom_cours)
-  pour fournir `cours` aux pages Classes, Groupes, Suivi des travaux, Visioconférences.
-- Une mini-tâche par contrôleur si le diff grossit ; tests Pest : la prop contient seulement les cours de l'enseignant.
+**5. Service des cours à choisir** ✅
+- `App\Services\OptionsCoursEnseignant::pour(User)` : cours de l'enseignant (id, nom_cours, code, groupe)
+  triés par nom, avec leurs classes (id, numero, nom) triées par numéro.
+- Test : `tests/Feature/Services/OptionsCoursEnseignantTest.php`.
+- Le branchement dans chaque contrôleur (prop `cours`) se fait dans les mini-tâches 6 à 9, avec son test de page.
 
-**6. Classes**
-- Extraire le dialogue de création de classe de `pages/Cours/Show.vue` (≈ lignes 180-240)
-  en composant `components/classes/DialogueCreationClasse.vue` avec un prop `coursId`.
-- `Cours/Show.vue` l'utilise (comportement identique).
-- `Enseignant/Classes/Index.vue` : bouton « Ajouter » → dialogue avec select du cours en plus.
-- Test Pest : `POST /cours/{cours}/classes` depuis la page redirige bien (comportement existant).
+**6. Classes** ✅
+- Composant `components/classes/DialogueCreationClasse.vue` (prop `coursId` ou `coursOptions`), utilisé par
+  `Cours/Show.vue` (cours imposé) et `Enseignant/Classes/Index.vue` (select des cours + bouton « Nouvelle classe »).
+- `ClasseController::index` fournit la prop `cours` via `OptionsCoursEnseignant::ObtenirCoursParEnseignant()`.
+- Tests : `ClasseIndexEnseignantTest` (prop `cours`, création depuis la page Classes).
 
 **7. Visioconférences**
 - Même approche : extraire le dialogue « Planifier une visioconférence » de `Cours/Show.vue`

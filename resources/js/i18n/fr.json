@@ -209,6 +209,9 @@
             "modal_class_number_hint": "Les 5 chiffres du groupe doivent être présents (ex. 10001).",
             "error_class_number_required": "Le numéro de classe est obligatoire.",
             "error_class_number_digits": "Les 5 chiffres du groupe doivent être présents.",
+            "modal_class_course_label": "Cours",
+            "modal_class_course_placeholder": "Choisir un cours…",
+            "error_class_course_required": "Choisissez le cours de la classe.",
             "confirm_delete_visio_title": "Supprimer ?",
             "confirm_delete_visio_description": "Cette action est irréversible."
         },
@@ -405,6 +408,7 @@
             "header_class": "Classe",
             "header_schedule": "Horaire",
             "open": "Ouvrir la classe",
+            "new": "Nouvelle classe",
             "empty": "Aucune classe pour l'instant."
         },
         "groupes": {

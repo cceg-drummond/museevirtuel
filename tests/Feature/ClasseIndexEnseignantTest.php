@@ -34,6 +34,33 @@ test("la page Classes liste les classes de tous les cours de l'enseignant, trié
         );
 });
 
+test("la page Classes fournit les cours de l'enseignant pour créer une classe", function () {
+    $enseignant = User::factory()->create(['role' => 'enseignant']);
+    $cours = Cours::create(['nom_cours' => 'Histoire', 'code' => '330-H', 'groupe' => '01', 'enseignant_id' => $enseignant->id]);
+    Cours::create(['nom_cours' => 'Autre', 'code' => '999', 'groupe' => '01', 'enseignant_id' => User::factory()->create(['role' => 'enseignant'])->id]);
+
+    $this->actingAs($enseignant)
+        ->get(route('enseignant.classes.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('cours', 1)
+            ->where('cours.0.id', $cours->id)
+            ->where('cours.0.code', '330-H')
+        );
+});
+
+test("la création d'une classe depuis la page Classes ramène à cette page", function () {
+    $enseignant = User::factory()->create(['role' => 'enseignant']);
+    $cours = Cours::create(['nom_cours' => 'Histoire', 'code' => '330-H', 'groupe' => '01', 'enseignant_id' => $enseignant->id]);
+
+    $this->actingAs($enseignant)
+        ->from(route('enseignant.classes.index'))
+        ->post(route('classes.store', $cours), ['numero' => '10001'])
+        ->assertRedirect(route('enseignant.classes.index'));
+
+    expect(Classe::where('cours_id', $cours->id)->where('numero', '10001')->exists())->toBeTrue();
+});
+
 test('la page Classes renvoie les étudiants vers leur tableau de bord', function () {
     $this->actingAs(User::factory()->create(['role' => 'etudiant']))
         ->get(route('enseignant.classes.index'))

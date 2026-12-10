@@ -8,6 +8,7 @@ use App\Models\Classe;
 use App\Models\Cours;
 use App\Services\ClasseProps;
 use App\Services\ListeClassesEnseignant;
+use App\Services\OptionsCoursEnseignant;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -19,10 +20,13 @@ class ClasseController extends Controller
     /**
      * Affiche la liste des classes de tous les cours de l'enseignant connecté.
      */
-    public function index(ListeClassesEnseignant $listeClassesEnseignant): Response
-    {
+    public function index(
+        ListeClassesEnseignant $listeClassesEnseignant,
+        OptionsCoursEnseignant $optionsCoursEnseignant,
+    ): Response {
         return Inertia::render('Enseignant/Classes/Index', [
             'classes' => $listeClassesEnseignant->pour(auth()->user()),
+            'cours' => $optionsCoursEnseignant->ObtenirCoursParEnseignant(auth()->user()),
         ]);
     }
 

@@ -210,6 +210,9 @@
             "modal_class_number_hint": "The group's 5 digits must be present (e.g. 10001).",
             "error_class_number_required": "The class number is required.",
             "error_class_number_digits": "The group's 5 digits must be present.",
+            "modal_class_course_label": "Course",
+            "modal_class_course_placeholder": "Choose a course…",
+            "error_class_course_required": "Choose the class's course.",
             "confirm_delete_visio_title": "Delete?",
             "confirm_delete_visio_description": "This action cannot be undone."
         },
@@ -406,6 +409,7 @@
             "header_class": "Class",
             "header_schedule": "Schedule",
             "open": "Open the class",
+            "new": "New class",
             "empty": "No classes yet."
         },
         "groupes": {

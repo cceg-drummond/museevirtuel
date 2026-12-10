@@ -19,11 +19,11 @@ import {
     Video,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import {
     apercu as apercuDocument,
     download as downloadDocument,
 } from '@/actions/App/Http/Controllers/Cours/CoursDocumentController';
+import DialogueCreationClasse from '@/components/classes/DialogueCreationClasse.vue';
 import VisioSession from '@/components/classes/VisioSession.vue';
 import CoursObjectifs from '@/components/cours/CoursObjectifs.vue';
 import CoursReferences from '@/components/cours/CoursReferences.vue';
@@ -162,7 +162,6 @@ const filAriane = useFilAriane();
 const breadcrumbs = computed<BreadcrumbItem[]>(() =>
     filAriane.cheminCours(props.cours),
 );
-const { t } = useI18n();
 
 // ─── Sections repliables ──────────────────────────────────────────────────────
 const ouvert = ref({
@@ -177,67 +176,6 @@ const ouvert = ref({
 
 // ─── Créer une classe ─────────────────────────────────────────────────────────
 const showCreateClasseDialog = ref(false);
-
-function getCreateClasseFormDefaults() {
-    return {
-        numero: '',
-        nom: '',
-        jour_semaine: '',
-        plage_horaire: '',
-    };
-}
-
-const createClasseForm = useForm(getCreateClasseFormDefaults());
-
-function resetCreateClasseForm(): void {
-    createClasseForm.defaults(getCreateClasseFormDefaults());
-    createClasseForm.resetAndClearErrors();
-}
-
-function openCreateClasseDialog(): void {
-    resetCreateClasseForm();
-    showCreateClasseDialog.value = true;
-}
-
-function validateCreateClasse(): boolean {
-    const numero = String(createClasseForm.numero).trim();
-
-    if (!numero) {
-        createClasseForm.setError(
-            'numero',
-            t('cours.show.error_class_number_required'),
-        );
-
-        return false;
-    }
-
-    if (!/^\d{5}$/.test(numero)) {
-        createClasseForm.setError(
-            'numero',
-            t('cours.show.error_class_number_digits'),
-        );
-
-        return false;
-    }
-
-    return true;
-}
-
-function submitCreateClasse() {
-    createClasseForm.clearErrors();
-
-    if (!validateCreateClasse()) {
-        return;
-    }
-
-    createClasseForm.post(`/cours/${props.cours.id}/classes`, {
-        preserveScroll: true,
-        onSuccess: () => {
-            showCreateClasseDialog.value = false;
-            resetCreateClasseForm();
-        },
-    });
-}
 
 // ─── Échéancier ───────────────────────────────────────────────────────────────
 const echeancierParSemaine = computed(() => {
@@ -578,7 +516,7 @@ function submitTransfert() {
                 :count="classes.length"
             >
                 <template #actions>
-                    <Button size="sm" @click="openCreateClasseDialog">
+                    <Button size="sm" @click="showCreateClasseDialog = true">
                         <Plus class="mr-2 h-4 w-4" />
                         Classe
                     </Button>
@@ -1229,86 +1167,10 @@ function submitTransfert() {
             </DialogContent>
         </Dialog>
 
-        <!-- Modal : Créer une classe -->
-        <Dialog v-model:open="showCreateClasseDialog">
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{{
-                        $t('cours.show.modal_create_class_title')
-                    }}</DialogTitle>
-                </DialogHeader>
-                <form class="space-y-4" @submit.prevent="submitCreateClasse">
-                    <div class="grid gap-2">
-                        <Label for="classe-numero">{{
-                            $t('cours.show.modal_class_number_label')
-                        }}</Label>
-                        <Input
-                            id="classe-numero"
-                            v-model="createClasseForm.numero"
-                            type="text"
-                            inputmode="numeric"
-                            maxlength="5"
-                            placeholder="Ex. 10001"
-                            @input="createClasseForm.clearErrors('numero')"
-                        />
-                        <p class="text-xs text-muted-foreground">
-                            {{ $t('cours.show.modal_class_number_hint') }}
-                        </p>
-                        <InputError :message="createClasseForm.errors.numero" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="classe-nom">Nom (optionnel)</Label>
-                        <Input
-                            id="classe-nom"
-                            v-model="createClasseForm.nom"
-                            placeholder="Ex. Classe du matin"
-                        />
-                        <InputError :message="createClasseForm.errors.nom" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="grid gap-2">
-                            <Label for="classe-jour">Jour (optionnel)</Label>
-                            <Input
-                                id="classe-jour"
-                                v-model="createClasseForm.jour_semaine"
-                                placeholder="Ex. Lundi"
-                            />
-                            <InputError
-                                :message="createClasseForm.errors.jour_semaine"
-                            />
-                        </div>
-                        <div class="grid gap-2">
-                            <Label for="classe-horaire"
-                                >Plage horaire (optionnel)</Label
-                            >
-                            <Input
-                                id="classe-horaire"
-                                v-model="createClasseForm.plage_horaire"
-                                placeholder="Ex. 08:30 - 11:30"
-                            />
-                            <InputError
-                                :message="createClasseForm.errors.plage_horaire"
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            @click="showCreateClasseDialog = false"
-                        >
-                            Annuler
-                        </Button>
-                        <Button
-                            type="submit"
-                            :disabled="createClasseForm.processing"
-                        >
-                            Créer
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <DialogueCreationClasse
+            v-model:open="showCreateClasseDialog"
+            :cours-id="cours.id"
+        />
 
         <!-- Modal : supprimer une étape de échéancier -->
         <ConfirmationModal

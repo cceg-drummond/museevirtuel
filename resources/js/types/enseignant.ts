@@ -18,6 +18,14 @@ export type CoursEnseignant = {
     taille_equipe_max: number | null;
 };
 
+export type OptionCours = {
+    id: number;
+    nom_cours: string;
+    code: string;
+    groupe: string;
+    classes: { id: number; numero: string; nom: string | null }[];
+};
+
 export type ClasseEnseignant = {
     id: number;
     numero: number;
