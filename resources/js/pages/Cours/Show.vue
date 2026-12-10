@@ -24,6 +24,7 @@ import {
     download as downloadDocument,
 } from '@/actions/App/Http/Controllers/Cours/CoursDocumentController';
 import DialogueCreationClasse from '@/components/classes/DialogueCreationClasse.vue';
+import DialogueCreationVisio from '@/components/classes/DialogueCreationVisio.vue';
 import VisioSession from '@/components/classes/VisioSession.vue';
 import CoursObjectifs from '@/components/cours/CoursObjectifs.vue';
 import CoursReferences from '@/components/cours/CoursReferences.vue';
@@ -424,21 +425,6 @@ function supprimerTp(tp: TypeProjet) {
 
 // ─── Visioconférences ─────────────────────────────────────────────────────────
 const showVisioDialog = ref(false);
-const visioForm = useForm({
-    titre: '',
-    groupe_id: null as number | null,
-    scheduled_at: '',
-});
-
-function submitVisio() {
-    visioForm.post(`/cours/${props.cours.id}/visio`, {
-        preserveScroll: true,
-        onSuccess: () => {
-            showVisioDialog.value = false;
-            visioForm.reset();
-        },
-    });
-}
 
 // ─── Transfert de cours ────────────────────────────────────────────────────────
 const showTransfertDialog = ref(false);
@@ -1014,82 +1000,10 @@ function submitTransfert() {
             </SectionCard>
         </div>
 
-        <!-- Modal : Planifier une visioconférence -->
-        <Dialog v-model:open="showVisioDialog">
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Planifier une visioconférence</DialogTitle>
-                </DialogHeader>
-                <form class="space-y-4" @submit.prevent="submitVisio">
-                    <div class="grid gap-2">
-                        <Label for="visio-titre">Titre</Label>
-                        <Input
-                            id="visio-titre"
-                            v-model="visioForm.titre"
-                            placeholder="Ex. Rencontre de lancement"
-                            required
-                        />
-                        <p
-                            v-if="visioForm.errors.titre"
-                            class="text-sm text-destructive"
-                        >
-                            {{ visioForm.errors.titre }}
-                        </p>
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="visio-scheduled"
-                            >Date planifiée (optionnel)</Label
-                        >
-                        <Input
-                            id="visio-scheduled"
-                            v-model="visioForm.scheduled_at"
-                            type="datetime-local"
-                        />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="visio-groupe"
-                            >Groupe ciblé (optionnel)</Label
-                        >
-                        <select
-                            id="visio-groupe"
-                            v-model="visioForm.groupe_id"
-                            class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-                        >
-                            <option :value="null">
-                                Tous les groupes du cours
-                            </option>
-                            <template
-                                v-for="classe in classes"
-                                :key="classe.id"
-                            >
-                                <!-- Les groupes ne sont pas chargés ici, cette option est disponible via texte libre -->
-                            </template>
-                        </select>
-                        <p class="text-xs text-muted-foreground">
-                            Laissez vide pour une session ouverte à tous les
-                            groupes.
-                        </p>
-                    </div>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            @click="showVisioDialog = false"
-                        >
-                            Annuler
-                        </Button>
-                        <Button
-                            type="submit"
-                            :disabled="
-                                visioForm.processing || !visioForm.titre.trim()
-                            "
-                        >
-                            Créer
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <DialogueCreationVisio
+            v-model:open="showVisioDialog"
+            :cours-id="cours.id"
+        />
 
         <!-- Modal : Ajouter une étape à l'échéancier -->
         <Dialog v-model:open="showAddEtapeDialog">

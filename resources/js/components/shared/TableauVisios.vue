@@ -104,6 +104,7 @@ function rejoindre(jitsiRoom: string): void {
                     }})
                 </button>
             </div>
+            <slot name="actions" />
         </CardHeader>
         <CardContent>
             <div class="overflow-x-auto">

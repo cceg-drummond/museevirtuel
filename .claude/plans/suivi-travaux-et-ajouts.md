@@ -40,11 +40,24 @@ Route `enseignant.projets.index` inchangée.
 - `ClasseController::index` fournit la prop `cours` via `OptionsCoursEnseignant::ObtenirCoursParEnseignant()`.
 - Tests : `ClasseIndexEnseignantTest` (prop `cours`, création depuis la page Classes).
 
-**7. Visioconférences**
-- Même approche : extraire le dialogue « Planifier une visioconférence » de `Cours/Show.vue`
-  (≈ lignes 489-500 et 1083-1150) en `components/classes/DialogueCreationVisio.vue`.
-- `Enseignant/Visios/Index.vue` : select du cours ; le select groupe dépend du cours choisi
-  (prop groupes par cours, ou groupes inclus dans la prop cours).
+**7. Visioconférences** ✅
+- Composant `components/classes/DialogueCreationVisio.vue` (prop `coursId` ou `coursOptions`) : selects Cours
+  et Groupe (groupes du cours choisi, regroupés par classe, « Tous les groupes du cours » par défaut).
+- `OptionsCoursEnseignant::ObtenirCoursAvecGroupesParEnseignant()` : classes avec groupes numérotés.
+- `TableauVisios.vue` : slot `actions` dans l'en-tête ; bouton « Nouvelle visioconférence » sur `Enseignant/Visios/Index.vue`.
+- `Cours/Show.vue` utilise le composant (cours imposé, groupes non chargés : « Tous les groupes » seulement, comme avant).
+- Tests : `VisiosEnseignantTest`, `OptionsCoursEnseignantTest`.
+
+**7b. Validation serveur des clés étrangères, un cas par route** ✅
+- Classe depuis la page du cours : `POST /cours/{cours}/classes` + `SaveClasseRequest` (liaison de route 404, `CoursPolicy::update` 403, numéro unique). Tests dans `ClasseTest`.
+- Classe depuis la page de gestion : `POST /enseignant/classes` (`enseignant.classes.store`, `storeGestion`) + `StoreClasseGestionRequest`
+  (`cours_id` requis et appartenant à l'enseignant, numéro unique dans le cours choisi). Création commune : `App\Actions\CreerClasse`. Tests dans `ClasseIndexEnseignantTest`.
+- Visio depuis la page du cours : `POST /cours/{cours}/visio` + `StoreVisioConferenceRequest` (groupe limité aux classes du cours de l'URL → erreur `groupe_id`, plus d'`abort` 422).
+- Visio depuis la page de gestion : `POST /enseignant/visios` (`enseignant.visios.store`, `storeGestion`) + `StoreVisioConferenceGestionRequest`
+  (`cours_id` requis et appartenant à l'enseignant, `groupe_id` limité aux classes du cours choisi).
+- Création commune : `App\Actions\PlanifierVisioConference`. Le dialogue poste vers l'une ou l'autre route selon `coursId`.
+- Tests : `VisioConferenceTest` (cas URL), `VisiosEnseignantTest` (cas gestion).
+- À faire pour les mini-tâches 8 et 9 : même séparation des deux cas quand une clé étrangère est choisie dans le formulaire.
 
 **8. Groupes de projets**
 - `Enseignant/Groupes/Index.vue` : bouton « Ajouter » → petit dialogue cours → classe

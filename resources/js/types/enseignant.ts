@@ -26,6 +26,15 @@ export type OptionCours = {
     classes: { id: number; numero: string; nom: string | null }[];
 };
 
+export type OptionCoursAvecGroupes = Omit<OptionCours, 'classes'> & {
+    classes: {
+        id: number;
+        numero: string;
+        nom: string | null;
+        groupes: { id: number; numero: number }[];
+    }[];
+};
+
 export type ClasseEnseignant = {
     id: number;
     numero: number;

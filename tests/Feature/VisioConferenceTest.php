@@ -128,6 +128,25 @@ test('un étudiant sans groupe_id reçoit 403 (réservé à l\'enseignant)', fun
     $this->assertDatabaseMissing('visio_conferences', ['cours_id' => $s['cours']->id]);
 });
 
+test("store refuse un groupe d'un autre cours avec une erreur sur groupe_id", function () {
+    $s = creerScenarioVisio();
+    $autre = creerScenarioVisio();
+
+    $this->actingAs($s['enseignant'])
+        ->post(urlVisio($s['cours']), ['titre' => 'Mauvais groupe', 'groupe_id' => $autre['groupe']->id])
+        ->assertSessionHasErrors(['groupe_id']);
+
+    expect(VisioConference::where('titre', 'Mauvais groupe')->exists())->toBeFalse();
+});
+
+test("store retourne 404 quand le cours de l'URL n'existe pas", function () {
+    $s = creerScenarioVisio();
+
+    $this->actingAs($s['enseignant'])
+        ->post('/cours/999999/visio', ['titre' => 'Cours fantôme'])
+        ->assertNotFound();
+});
+
 // ─── update() ─────────────────────────────────────────────────────────────────
 
 test("l'enseignant peut modifier le titre et la date planifiée d'une visio", function () {

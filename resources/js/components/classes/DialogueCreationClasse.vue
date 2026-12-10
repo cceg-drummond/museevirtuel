@@ -21,9 +21,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { store as classesStore } from '@/routes/classes';
+import { store as classesGestionStore } from '@/routes/enseignant/classes';
 import type { OptionCours } from '@/types/enseignant';
 
-// Avec coursId, la classe est créée dans ce cours ; sinon l'enseignant choisit parmi coursOptions.
+// Avec coursId, le cours passe par l'URL (page du cours) ; sinon il est choisi parmi coursOptions
+// et envoyé dans le formulaire (page de gestion), chaque cas ayant sa propre validation serveur.
 const props = defineProps<{
     coursId?: number;
     coursOptions?: OptionCours[];
@@ -42,6 +44,7 @@ function getFormDefaults() {
         nom: '',
         jour_semaine: '',
         plage_horaire: '',
+        cours_id: null as number | null,
     };
 }
 
@@ -94,6 +97,15 @@ function valider(): boolean {
 }
 
 /**
+ * Retourne la route de création : celle du cours imposé, sinon celle de la page de gestion.
+ */
+function url(): string {
+    return props.coursId !== undefined
+        ? classesStore.url(props.coursId)
+        : classesGestionStore.url();
+}
+
+/**
  * Crée la classe dans le cours visé puis ferme le dialogue.
  */
 function soumettre(): void {
@@ -101,7 +113,8 @@ function soumettre(): void {
     erreurCours.value = '';
 
     if (valider()) {
-        form.post(classesStore.url(coursCible()!), {
+        form.cours_id = coursCible();
+        form.post(url(), {
             preserveScroll: true,
             onSuccess: () => {
                 ouvert.value = false;
@@ -148,7 +161,9 @@ function soumettre(): void {
                             </SelectItem>
                         </SelectContent>
                     </Select>
-                    <InputError :message="erreurCours" />
+                    <InputError
+                        :message="erreurCours || form.errors.cours_id"
+                    />
                 </div>
                 <div class="grid gap-2">
                     <Label for="classe-numero">{{

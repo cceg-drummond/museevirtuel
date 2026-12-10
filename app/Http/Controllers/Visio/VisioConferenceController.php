@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Visio;
 
+use App\Actions\PlanifierVisioConference;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Visio\StoreVisioConferenceGestionRequest;
 use App\Http\Requests\Visio\StoreVisioConferenceRequest;
 use App\Http\Requests\Visio\UpdateVisioConferenceRequest;
 use App\Models\Cours;
 use App\Models\Groupe;
 use App\Models\VisioConference;
 use App\Services\ListeVisiosEnseignant;
+use App\Services\OptionsCoursEnseignant;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -24,50 +26,54 @@ class VisioConferenceController extends Controller
     /**
      * Affiche la page Visioconférences de l'enseignant connecté.
      */
-    public function index(ListeVisiosEnseignant $listeVisiosEnseignant): Response
-    {
+    public function index(
+        ListeVisiosEnseignant $listeVisiosEnseignant,
+        OptionsCoursEnseignant $optionsCoursEnseignant,
+    ): Response {
         return Inertia::render('Enseignant/Visios/Index', [
             'visios' => $listeVisiosEnseignant->obtenirVisios(auth()->user()),
+            'cours' => $optionsCoursEnseignant->ObtenirCoursAvecGroupesParEnseignant(auth()->user()),
         ]);
     }
 
     /**
-     * Crée une nouvelle visioconférence pour le cours.
+     * Crée une visioconférence dans le cours de l'URL, pour tout le cours ou pour un groupe.
      *
-     * Génère un identifiant de salle Jitsi unique au format : XXXX-XXXXXXXX.
-     * Si groupe_id est fourni, la session est ciblée pour ce groupe seulement.
+     * Accessible à l'enseignant du cours et aux membres du groupe ciblé (VisioConferencePolicy::create).
      *
-     * Accessible à l'enseignant du cours (avec ou sans groupe_id) et aux membres
-     * d'un groupe spécifique lorsque groupe_id est fourni (VisioConferencePolicy::create).
-     * Les données sont validées par StoreVisioConferenceRequest.
-     *
-     * @throws HttpException si le groupe ciblé n'appartient pas au cours
      * @throws AuthorizationException
      */
-    public function store(StoreVisioConferenceRequest $request, Cours $cours): RedirectResponse
-    {
+    public function store(
+        StoreVisioConferenceRequest $request,
+        Cours $cours,
+        PlanifierVisioConference $planifierVisioConference,
+    ): RedirectResponse {
         $data = $request->validated();
-        $groupe = null;
-
-        if (! empty($data['groupe_id'])) {
-            // Vérifier que le groupe appartient bien à ce cours
-            $groupe = Groupe::whereKey($data['groupe_id'])
-                ->whereHas('classe', fn ($q) => $q->where('cours_id', $cours->id))
-                ->first();
-            abort_if(! $groupe, 422, __('visio.groupe_invalid'));
-        }
+        $groupe = Groupe::find($data['groupe_id'] ?? null);
 
         $this->authorize('create', [VisioConference::class, $cours, $groupe]);
 
-        $room = str_pad((string) $cours->id, 4, '0', STR_PAD_LEFT).'-'.Str::random(8);
+        $planifierVisioConference->execute($cours, $groupe, $request->user(), $data);
 
-        $cours->visioConferences()->create([
-            'animateur_id' => $request->user()->id,
-            'groupe_id' => $data['groupe_id'] ?? null,
-            'jitsi_room' => $room,
-            'titre' => $data['titre'],
-            'scheduled_at' => $data['scheduled_at'] ?? null,
-        ]);
+        return back()->with('success', __('visio.created'));
+    }
+
+    /**
+     * Crée une visioconférence depuis la page de gestion, dans le cours choisi dans le formulaire.
+     *
+     * @throws AuthorizationException
+     */
+    public function storeGestion(
+        StoreVisioConferenceGestionRequest $request,
+        PlanifierVisioConference $planifierVisioConference,
+    ): RedirectResponse {
+        $data = $request->validated();
+        $cours = Cours::findOrFail($data['cours_id']);
+        $groupe = Groupe::find($data['groupe_id'] ?? null);
+
+        $this->authorize('create', [VisioConference::class, $cours, $groupe]);
+
+        $planifierVisioConference->execute($cours, $groupe, $request->user(), $data);
 
         return back()->with('success', __('visio.created'));
     }
