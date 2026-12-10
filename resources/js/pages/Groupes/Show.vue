@@ -732,6 +732,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() =>
                     <Link
                         :href="`/cours/${cours.id}/classes/${groupe.classe_id}/groupes/${groupe.id}/projets`"
                     >
+                        Accéder aux projets du groupe
                         <BookOpen class="h-4 w-4" />
                     </Link>
                 </BoutonTooltip>
