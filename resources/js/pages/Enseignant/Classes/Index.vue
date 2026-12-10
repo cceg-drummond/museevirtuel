@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ExternalLink, School } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { ExternalLink, Plus, School } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import DialogueCreationClasse from '@/components/classes/DialogueCreationClasse.vue';
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { show as classeShow } from '@/routes/classes';
 import type { BreadcrumbItem } from '@/types';
-import type { ClasseEnseignant } from '@/types/enseignant';
+import type { ClasseEnseignant, OptionCours } from '@/types/enseignant';
 
-defineProps<{ classes: ClasseEnseignant[] }>();
+defineProps<{ classes: ClasseEnseignant[]; cours: OptionCours[] }>();
 
 const { t } = useI18n();
+
+const dialogueCreationOuvert = ref(false);
 const filAriane = useFilAriane();
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
@@ -60,6 +64,14 @@ function horaire(classe: ClasseEnseignant): string {
                     <span class="text-sm text-muted-foreground">
                         ({{ classes.length }})
                     </span>
+                    <Button
+                        size="sm"
+                        class="ml-auto"
+                        @click="dialogueCreationOuvert = true"
+                    >
+                        <Plus class="mr-2 h-4 w-4" />
+                        {{ t('enseignant.classes.new') }}
+                    </Button>
                 </CardHeader>
                 <CardContent>
                     <div class="overflow-x-auto">
@@ -193,5 +205,10 @@ function horaire(classe: ClasseEnseignant): string {
                 </CardContent>
             </Card>
         </div>
+
+        <DialogueCreationClasse
+            v-model:open="dialogueCreationOuvert"
+            :cours-options="cours"
+        />
     </AppLayout>
 </template>

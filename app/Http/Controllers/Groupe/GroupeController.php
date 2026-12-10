@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Groupe;
 use App\Concerns\ValidatesGroupeChain;
 use App\Exceptions\TransactionEchoueeException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Groupe\StoreGroupeGestionRequest;
 use App\Http\Requests\Groupe\StoreGroupeRequest;
 use App\Models\Classe;
 use App\Models\Cours;
@@ -111,6 +112,35 @@ class GroupeController extends Controller
         return redirect()
             ->route('classes.show', [$cours, $classe])
             ->with('success', __('groupe.created'));
+    }
+
+    /**
+     * Crée un groupe depuis la page de gestion.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function storeGestion(StoreGroupeGestionRequest $request, GroupeService $groupeService): RedirectResponse
+    {
+        $validated = $request->validated();
+        $classe = Classe::with('cours')->findOrFail($validated['classe_id']);
+
+        $this->authorize('create', [Groupe::class, $classe]);
+
+        try {
+            $groupeService->creer(
+                $request->user(),
+                $classe->cours,
+                $classe,
+                $validated['membres'],
+                $validated['thematiques'],
+                $validated['personne_agee_id'] ?? null,
+            );
+        } catch (TransactionEchoueeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('groupe.created'));
     }
 
     /**

@@ -97,6 +97,38 @@ test('store refuse un etudiant non autorise', function () {
         ->assertRedirect();
 });
 
+test("store refuse de créer une classe dans le cours d'un autre enseignant", function () {
+    ['cours' => $cours] = creerCoursAvecEnseignant();
+    $autreEnseignant = User::factory()->create(['role' => 'enseignant']);
+
+    $this->actingAs($autreEnseignant)
+        ->post("/cours/{$cours->id}/classes", ['numero' => '10001'])
+        ->assertForbidden();
+
+    $this->assertDatabaseMissing('classes', ['cours_id' => $cours->id]);
+});
+
+test("store retourne 404 quand le cours n'existe pas", function () {
+    ['enseignant' => $enseignant] = creerCoursAvecEnseignant();
+
+    $this->actingAs($enseignant)
+        ->post('/cours/999999/classes', ['numero' => '10001'])
+        ->assertNotFound();
+
+    $this->assertDatabaseMissing('classes', ['numero' => '10001']);
+});
+
+test('store refuse un numero deja utilise dans le meme cours', function () {
+    ['enseignant' => $enseignant, 'cours' => $cours] = creerCoursAvecEnseignant();
+    Classe::create(['cours_id' => $cours->id, 'numero' => '10001']);
+
+    $this->actingAs($enseignant)
+        ->post("/cours/{$cours->id}/classes", ['numero' => '10001'])
+        ->assertSessionHasErrors(['numero']);
+
+    expect(Classe::where('cours_id', $cours->id)->count())->toBe(1);
+});
+
 test('show retourne 404 quand la classe ne correspond pas au cours', function () {
     ['enseignant' => $enseignant, 'cours' => $cours] = creerCoursAvecEnseignant();
     ['cours' => $autreCours] = creerCoursAvecEnseignant();

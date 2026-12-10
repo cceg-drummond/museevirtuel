@@ -209,8 +209,14 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
     Route::get('/enseignant/classes', [ClasseController::class, 'index'])
         ->name('enseignant.classes.index');
 
+    Route::post('/enseignant/classes', [ClasseController::class, 'storeGestion'])
+        ->name('enseignant.classes.store');
+
     Route::get('/enseignant/groupes', GroupesEnseignantController::class)
         ->name('enseignant.groupes.index');
+
+    Route::post('/enseignant/groupes', [GroupeController::class, 'storeGestion'])
+        ->name('enseignant.groupes.store');
 
     Route::get('/enseignant/projets', ProjetsEnseignantController::class)
         ->name('enseignant.projets.index');
@@ -324,6 +330,9 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
 
     Route::get('/enseignant/visios', [VisioConferenceController::class, 'index'])
         ->name('enseignant.visios.index');
+
+    Route::post('/enseignant/visios', [VisioConferenceController::class, 'storeGestion'])
+        ->name('enseignant.visios.store');
 
     Route::get('/enseignant/temoins', [TemoinApprobationController::class, 'index'])
         ->name('enseignant.temoins.index');

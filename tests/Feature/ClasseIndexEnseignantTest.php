@@ -34,6 +34,97 @@ test("la page Classes liste les classes de tous les cours de l'enseignant, trié
         );
 });
 
+test("la page Classes fournit les cours de l'enseignant pour créer une classe", function () {
+    $enseignant = User::factory()->create(['role' => 'enseignant']);
+    $cours = Cours::create(['nom_cours' => 'Histoire', 'code' => '330-H', 'groupe' => '01', 'enseignant_id' => $enseignant->id]);
+    Cours::create(['nom_cours' => 'Autre', 'code' => '999', 'groupe' => '01', 'enseignant_id' => User::factory()->create(['role' => 'enseignant'])->id]);
+
+    $this->actingAs($enseignant)
+        ->get(route('enseignant.classes.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('cours', 1)
+            ->where('cours.0.id', $cours->id)
+            ->where('cours.0.code', '330-H')
+        );
+});
+
+/**
+ * Crée un enseignant avec un cours.
+ *
+ * @return array{enseignant: User, cours: Cours}
+ */
+function creerCoursPourGestionClasses(): array
+{
+    $enseignant = User::factory()->create(['role' => 'enseignant']);
+    $cours = Cours::create(['nom_cours' => 'Histoire', 'code' => '330-H', 'groupe' => '01', 'enseignant_id' => $enseignant->id]);
+
+    return compact('enseignant', 'cours');
+}
+
+test('la création depuis la page de gestion crée la classe dans le cours choisi et ramène à la page', function () {
+    ['enseignant' => $enseignant, 'cours' => $cours] = creerCoursPourGestionClasses();
+
+    $this->actingAs($enseignant)
+        ->from(route('enseignant.classes.index'))
+        ->post(route('enseignant.classes.store'), ['cours_id' => $cours->id, 'numero' => '10001', 'nom' => 'Matin'])
+        ->assertRedirect(route('enseignant.classes.index'));
+
+    $this->assertDatabaseHas('classes', ['cours_id' => $cours->id, 'numero' => '10001', 'nom' => 'Matin', 'code' => '330-H']);
+});
+
+test('la création depuis la page de gestion exige un cours existant', function (mixed $coursId) {
+    ['enseignant' => $enseignant] = creerCoursPourGestionClasses();
+
+    $this->actingAs($enseignant)
+        ->post(route('enseignant.classes.store'), ['cours_id' => $coursId, 'numero' => '10001'])
+        ->assertSessionHasErrors(['cours_id']);
+
+    $this->assertDatabaseMissing('classes', ['numero' => '10001']);
+})->with([
+    'absent' => [null],
+    'non entier' => ['abc'],
+    'inexistant' => [999999],
+]);
+
+test("la création depuis la page de gestion refuse le cours d'un autre enseignant", function () {
+    ['enseignant' => $enseignant] = creerCoursPourGestionClasses();
+    ['cours' => $autreCours] = creerCoursPourGestionClasses();
+
+    $this->actingAs($enseignant)
+        ->post(route('enseignant.classes.store'), ['cours_id' => $autreCours->id, 'numero' => '10001'])
+        ->assertSessionHasErrors(['cours_id']);
+
+    $this->assertDatabaseMissing('classes', ['cours_id' => $autreCours->id]);
+});
+
+test('la création depuis la page de gestion refuse un numéro déjà utilisé dans le cours choisi seulement', function () {
+    ['enseignant' => $enseignant, 'cours' => $cours] = creerCoursPourGestionClasses();
+    $autreCours = Cours::create(['nom_cours' => 'Arts', 'code' => '510-A', 'groupe' => '02', 'enseignant_id' => $enseignant->id]);
+    Classe::create(['cours_id' => $cours->id, 'numero' => '10001']);
+
+    $this->actingAs($enseignant)
+        ->post(route('enseignant.classes.store'), ['cours_id' => $cours->id, 'numero' => '10001'])
+        ->assertSessionHasErrors(['numero']);
+
+    // Le même numéro reste permis dans un autre cours
+    $this->actingAs($enseignant)
+        ->post(route('enseignant.classes.store'), ['cours_id' => $autreCours->id, 'numero' => '10001'])
+        ->assertSessionHasNoErrors();
+
+    expect(Classe::where('numero', '10001')->count())->toBe(2);
+});
+
+test('la création depuis la page de gestion est réservée aux enseignants', function () {
+    ['cours' => $cours] = creerCoursPourGestionClasses();
+
+    $this->actingAs(User::factory()->create(['role' => 'etudiant']))
+        ->post(route('enseignant.classes.store'), ['cours_id' => $cours->id, 'numero' => '10001'])
+        ->assertRedirect(route('dashboard'));
+
+    $this->assertDatabaseMissing('classes', ['numero' => '10001']);
+});
+
 test('la page Classes renvoie les étudiants vers leur tableau de bord', function () {
     $this->actingAs(User::factory()->create(['role' => 'etudiant']))
         ->get(route('enseignant.classes.index'))

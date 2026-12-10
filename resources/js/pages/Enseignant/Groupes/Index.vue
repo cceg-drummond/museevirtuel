@@ -1,19 +1,32 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ExternalLink, Users } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { ExternalLink, Plus, Users } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import DialogueCreationGroupe from '@/components/classes/DialogueCreationGroupe.vue';
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { show as groupeShow } from '@/routes/groupes';
 import type { BreadcrumbItem } from '@/types';
-import type { GroupeEnseignant } from '@/types/enseignant';
+import type {
+    GroupeEnseignant,
+    OptionCoursAvecEtudiants,
+} from '@/types/enseignant';
+import type { TemoinChoix, ThematiqueChoix } from '@/types/groupe';
 
-defineProps<{ groupes: GroupeEnseignant[] }>();
+defineProps<{
+    groupes: GroupeEnseignant[];
+    cours: OptionCoursAvecEtudiants[];
+    thematiques: ThematiqueChoix[];
+    temoins: TemoinChoix[];
+}>();
 
 const { t } = useI18n();
+
+const dialogueCreationOuvert = ref(false);
 const filAriane = useFilAriane();
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
@@ -43,6 +56,14 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
                     <span class="text-sm text-muted-foreground">
                         ({{ groupes.length }})
                     </span>
+                    <Button
+                        size="sm"
+                        class="ml-auto"
+                        @click="dialogueCreationOuvert = true"
+                    >
+                        <Plus class="mr-2 h-4 w-4" />
+                        {{ t('enseignant.groupes.new') }}
+                    </Button>
                 </CardHeader>
                 <CardContent>
                     <div class="overflow-x-auto">
@@ -189,5 +210,12 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
                 </CardContent>
             </Card>
         </div>
+
+        <DialogueCreationGroupe
+            v-model:open="dialogueCreationOuvert"
+            :cours-options="cours"
+            :thematiques="thematiques"
+            :temoins="temoins"
+        />
     </AppLayout>
 </template>

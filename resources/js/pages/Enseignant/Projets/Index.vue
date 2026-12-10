@@ -179,9 +179,7 @@ function date(iso: string | null): string {
                                     :key="projet.id"
                                     class="border-b last:border-0"
                                 >
-                                    <td
-                                        class="max-w-xs truncate py-3 pr-4 font-medium"
-                                    >
+                                    <td class="font-small py-3 pr-4">
                                         {{
                                             projet.titre_projet ||
                                             t('enseignant.projets.untitled')
@@ -190,12 +188,8 @@ function date(iso: string | null): string {
                                     <td class="py-3 pr-4 text-muted-foreground">
                                         {{ projet.type_projet.nom }}
                                     </td>
-                                    <td class="py-3 pr-4 whitespace-nowrap">
-                                        {{
-                                            t('classes.groupes.group_number', {
-                                                n: projet.groupe.numero,
-                                            })
-                                        }}
+                                    <td class="py-3 pr-4 text-center">
+                                        {{ projet.groupe.numero }}
                                     </td>
                                     <td
                                         class="py-3 pr-4 whitespace-nowrap text-muted-foreground"
@@ -205,13 +199,15 @@ function date(iso: string | null): string {
                                                 projet.cours.groupe
                                             }}
                                         </span>
-                                        ·
-                                        {{
-                                            projet.classe.nom ||
-                                            t('breadcrumbs.section', {
-                                                n: projet.classe.numero,
-                                            })
-                                        }}
+                                        <br />
+                                        <span class="font-mono text-xs">
+                                            {{
+                                                projet.classe.nom ||
+                                                t('breadcrumbs.section', {
+                                                    n: projet.classe.numero,
+                                                })
+                                            }}
+                                        </span>
                                     </td>
                                     <td class="py-3 pr-4">
                                         <span

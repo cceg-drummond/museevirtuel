@@ -3,8 +3,7 @@
 namespace App\Http\Requests\Groupe;
 
 use App\Models\Groupe;
-use App\Models\User;
-use Closure;
+use App\Rules\TemoinPartageUneThematique;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -43,7 +42,7 @@ class StoreGroupeRequest extends FormRequest
                 Rule::prohibitedIf(fn () => $this->user()->cannot('update', $this->route('cours'))),
                 'nullable', 'integer',
                 Rule::exists('users', 'id')->where('role', 'personne_agee')->where('statut', 'actif'),
-                $this->partageUneThematique(...),
+                new TemoinPartageUneThematique((array) $this->input('thematiques')),
             ],
         ];
     }
@@ -69,19 +68,5 @@ class StoreGroupeRequest extends FormRequest
             'personne_agee_id.integer' => __('groupe_temoin.personne_agee_id.integer'),
             'personne_agee_id.exists' => __('groupe_temoin.personne_agee_id.exists'),
         ];
-    }
-
-    /**
-     * Refuse un témoin qui ne partage aucune thématique avec celles choisies pour le groupe.
-     */
-    private function partageUneThematique(string $attribute, mixed $value, Closure $fail): void
-    {
-        $partage = User::whereKey($value)
-            ->whereHas('thematiquesChoisies', fn ($query) => $query->whereIn('thematiques.id', (array) $this->input('thematiques')))
-            ->exists();
-
-        if (! $partage) {
-            $fail(__('groupe.personne_agee_id.thematique'));
-        }
     }
 }
